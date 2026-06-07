@@ -1,0 +1,64 @@
+# LỊCH SỬ THAY ĐỔI (his.md)
+
+## [2026-06-05]
+- **Khởi tạo kế hoạch**:
+  - Đọc và phân tích tài liệu dự án (`duan.md`), các quy tắc phát triển (`RULES.md`), và lược đồ cơ sở dữ liệu (`schema.sql`).
+  - Ánh xạ các thiết kế mẫu từ Stitch (`trangchu`, `dashboardCreator`, `chitietkhaosat`, v.v.) sang hệ thống khảo sát đa chi nhánh.
+  - Thiết lập Kế hoạch Triển khai chi tiết gồm 10 phase (`implementation_plan.md`).
+  - Cập nhật danh sách công việc chi tiết vào `todolist.md`.
+- **Hoàn thành Phase 1: Setup Project Foundation**:
+  - Tạo cấu trúc thư mục MVC cho dự án.
+  - Cài đặt Tailwind CSS v4 qua npm và thiết lập scripts build/watch CSS.
+  - Cấu hình file `config/database.php` kết nối SQL Server Local SQLEXPRESS qua Windows Authentication.
+  - Tạo Front Controller `index.php` hỗ trợ phân luồng Routing và kiểm tra phiên đăng nhập (Session).
+  - Viết base layouts: `layouts/admin.php` và `layouts/public.php` hỗ trợ giao diện responsive và Lucide Icons.
+- **Hoàn thành Phase 2: Authentication (Xác thực và phân quyền)**:
+  - Import schema CSDL `schema.sql` và khởi chạy thành công SQL Server.
+  - Tạo script seed dữ liệu mẫu bao gồm 2 chi nhánh, 3 tài khoản mẫu (1 SuperAdmin, 2 BranchManager) và các cấu hình mặc định (Settings).
+  - Viết model `User` thực thi các câu lệnh tương tác bảng Users bằng PDO Prepared Statement an toàn.
+  - Viết model `ActivityLog` và cài đặt chức năng ghi nhận hoạt động của hệ thống.
+  - Viết `AuthController` chịu trách nhiệm điều hướng và xác thực bằng session.
+  - Xây dựng giao diện đăng nhập hiện đại (`auth/login.php`) và đổi mật khẩu (`auth/change_password.php`).
+  - Viết `DashboardController` và view tạm (`dashboard/index.php`) để tiếp nhận phiên sau khi đăng nhập thành công.
+- **Hoàn thành Phase 3: Branch Management (Quản lý chi nhánh)**:
+  - Viết model `Branch` hỗ trợ các truy vấn an toàn (Prepared Statement) CRUD và toggle trạng thái chi nhánh.
+  - Viết `BranchController` quản lý luồng hiển thị danh sách, thêm, sửa và bật/tắt hoạt động của chi nhánh.
+  - Xây dựng giao diện danh sách chi nhánh (`branches/index.php`) kèm các chỉ số thống kê tổng hợp (tổng số, đang hoạt động, tạm khóa) sử dụng Tailwind CSS.
+  - Xây dựng form thêm chi nhánh (`branches/create.php`) và sửa chi nhánh (`branches/edit.php`) thân thiện, trực quan.
+- **Hoàn thành Phase 4: Survey & Question Management (Quản lý Khảo sát & Câu hỏi)**:
+  - Viết các model `Survey`, `Question`, và `QuestionOption` kết nối CSDL, lọc bỏ các bản ghi đã xóa mềm (Status = 3 đối với Survey, Status = 'Deleted' đối với Question).
+  - Viết `SurveyController` hỗ trợ tạo, cập nhật, đổi trạng thái nhanh (Draft, Open, Closed) và xóa mềm khảo sát.
+  - Viết `QuestionController` để thiết lập các câu hỏi của cuộc khảo sát bao gồm việc tạo, sửa, xóa các câu hỏi và các lựa chọn trắc nghiệm Single Choice.
+  - Xây dựng giao diện danh sách khảo sát (`surveys/index.php`), form thêm mới (`surveys/create.php`), form sửa (`surveys/edit.php`).
+  - Xây dựng giao diện thiết lập câu hỏi tích hợp thông minh (`questions/manage.php`) cho phép thêm/sửa câu hỏi và các tùy chọn trắc nghiệm bằng Javascript mượt mà và trực quan.
+- **Hoàn thành Phase 5: QR Code Generation (Sinh mã QR)**:
+  - Cài đặt thư viện `chillerlan/php-qrcode` (phiên bản tương thích với PHP 8.1) thông qua Composer.
+  - Tích hợp sinh mã QR động trực tiếp dưới dạng ảnh vector SVG trong `SurveyController::qrcode()`.
+  - Thiết kế luồng chuyển tiếp URL quét mã phù hợp với yêu cầu của `RULES.md` (bao gồm tham số `id` khảo sát và `branch_id` chi nhánh).
+  - Xây dựng giao diện hiển thị QR Code (`surveys/qrcode.php`) cho phép xem, in ấn trực tiếp hoặc tải xuống mã QR dưới dạng file SVG nguyên bản.
+- **Hoàn thành Phase 6: Public Survey Form (Thu thập phản hồi)**:
+  - Viết model `Response` tích hợp PDO Transaction bảo đảm tính toàn vẹn dữ liệu khi chèn đồng thời dữ liệu phản hồi (`Responses`) và chi tiết câu trả lời (`Answers`).
+  - Viết model `Setting` phục vụ truy vấn và cập nhật cấu hình hệ thống động.
+  - Viết `ResponseController` quản lý luồng hiển thị form khảo sát công cộng dành cho khách hàng (`survey`), tiếp nhận dữ liệu submit (`submit`) và hiển thị trang cảm ơn (`thanks`).
+  - Xây dựng giao diện form khảo sát dạng 2 cột theo đúng phong cách mockup `chitietkhaosat`, gồm thông tin chi tiết chiến dịch bên trái và danh sách câu hỏi trắc nghiệm (Single Choice), đánh giá sao (Rating với hiệu ứng hover/checked thuần CSS) và tự luận (Text) bên phải.
+  - Tích hợp cơ chế chống spam nâng cao thông qua việc đối chiếu Địa chỉ IP và mã Token lưu trong Browser Cookie (tuân thủ tham số cấu hình `ALLOW_DUPLICATE_RESPONSE`).
+- **Hoàn thành Phase 7: Dashboard & Charts (Bảng điều khiển trực quan)**:
+  - Viết model `Dashboard` cung cấp các truy vấn an toàn để tính điểm trung bình (sử dụng `ISNULL(AVG(...), 0)` chống chia cho 0) và phân bố tỷ lệ sao đánh giá.
+  - Cập nhật `DashboardController` thu thập các dữ liệu chỉ số tổng hợp, xếp hạng chi nhánh hiệu suất cao/thấp (Super Admin) và nhật ký hoạt động hệ thống gần đây.
+  - Xây dựng giao diện Dashboard (`dashboard/index.php`) theo phong cách mockup `dashboardCreator` và `trangthongkekhaosat`.
+  - Tích hợp thư viện Chart.js hiển thị 3 dạng biểu đồ phân tích trực quan: Pie Chart (tỷ lệ phân bố sao), Line Chart (xu hướng phản hồi trong 7 ngày gần nhất) và Bar Chart (so sánh điểm trung bình các chi nhánh).
+- **Hoàn thành Phase 8: Export Reports (Xuất báo cáo)**:
+  - Cài đặt các thư viện `phpoffice/phpspreadsheet` và `dompdf/dompdf` thông qua Composer (bỏ qua ràng buộc mở rộng ext-gd để tăng tính độc lập hệ thống).
+  - Viết model `Report` cung cấp các truy vấn dữ liệu chi tiết cho việc lập báo cáo theo loại câu hỏi (Single Choice, Rating, Text).
+  - Viết `ReportController` điều phối luồng xuất báo cáo Excel và PDF theo từng chiến dịch khảo sát và phạm vi chi nhánh.
+  - Chức năng xuất Excel sử dụng PhpSpreadsheet định dạng bảng dữ liệu phẳng chuyên nghiệp, kẻ viền và tự động giãn rộng cột.
+  - Chức năng xuất PDF sử dụng DomPDF tạo tài liệu phân tích định dạng A4 sắc nét, bao gồm thống kê phân bố phần trăm sao và các ý kiến đóng góp tự luận mới nhất.
+- **Hoàn thành Phase 9: Users, Logs & Settings**:
+  - Viết `SettingController` chịu trách nhiệm tải cấu hình và xử lý cập nhật các thông số thương hiệu, chế độ chống trùng gửi (`ALLOW_DUPLICATE_RESPONSE`).
+  - Xây dựng giao diện cấu hình hệ thống (`settings/index.php`) phong cách thẻ thông minh, tích hợp các thẻ tùy chọn radio được bo tròn và đổi màu linh hoạt khi được chọn.
+  - Tích hợp ghi nhận nhật ký hệ thống (`ActivityLogs`) khi thay đổi cài đặt hệ thống.
+  - Chạy biên dịch Tailwind CSS v4 để tối ưu hóa bộ CSS đóng gói toàn diện bao gồm các lớp CSS của giao diện cấu hình mới.
+- **Hoàn thành Phase 10: Polish UI & Mock Data**:
+  - Viết và chạy script `seed_surveys_responses.php` để khởi tạo sạch sẽ cơ sở dữ liệu mẫu, thiết lập 1 chiến dịch khảo sát, 5 câu hỏi và 40 phản hồi có sự phân tách rõ rệt về điểm số giữa Chi nhánh Trung tâm (~4.6★) và Chi nhánh Ngoại thành (~1.5★).
+  - Khắc phục sự cố database `RECOVERY_PENDING` bằng cách chuyển trạng thái cơ sở dữ liệu `OFFLINE` và `ONLINE` thông qua master database, trả lại trạng thái trực tuyến ổn định.
+  - Kiểm thử và tối ưu hóa trải nghiệm người dùng, đảm bảo hệ thống phản hồi nhanh chóng và mượt mà trên môi trường máy chủ cục bộ (port 8000).

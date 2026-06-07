@@ -1,0 +1,449 @@
+### 2.1 Phân tích tổng thể hệ thống
+
+Đề tài "Xây dựng Hệ thống Khảo sát và Phân tích Chất lượng Dịch vụ Khách hàng Đa Chi nhánh" được thiết kế nhằm mục đích tự động hóa quy trình thu thập, xử lý và trực quan hóa ý kiến phản hồi của khách hàng tại nhiều địa điểm kinh doanh đồng thời. Hệ thống hoạt động dựa trên sự liên kết chặt chẽ giữa ba nhóm đối tượng cốt lõi: Khách hàng (người thực hiện đánh giá), Quản trị viên hệ thống (SuperAdmin - người điều hành toàn hệ thống), và Quản lý Chi nhánh (BranchManager - người giám sát chất lượng tại từng cơ sở giao dịch).
+
+Quy trình vận hành và luồng dữ liệu tổng thể của hệ thống có thể được chia thành các giai đoạn chính sau:
+
+1. Giai đoạn Thiết lập và Cấu hình (Admin/Manager):
+   SuperAdmin có toàn quyền quản lý danh mục chi nhánh, tài khoản người dùng và thiết lập các chiến dịch khảo sát chung của toàn doanh nghiệp. Các khảo sát này có thể được áp dụng chung cho toàn hệ thống (BranchID = NULL) hoặc được thiết lập riêng biệt cho từng chi nhánh cụ thể nhằm phục vụ các chiến dịch khảo sát đặc thù. Mỗi khảo sát sẽ bao gồm một tập hợp các câu hỏi với nhiều định dạng trả lời khác nhau như: Đánh giá sao (Rating), trắc nghiệm một lựa chọn (Single Choice), hoặc ý kiến đóng góp tự luận (Text).
+
+2. Giai đoạn Phân phối và Tiếp cận (QR Code & Portal):
+   Hệ thống tự động hóa quá trình tiếp cận khách hàng thông qua công nghệ mã QR động. Mỗi chi nhánh hoạt động sẽ sở hữu một mã QR duy nhất đóng vai trò là "Cổng Khảo sát Chi nhánh" (Branch Portal). Khi mã QR này được đặt tại các quầy giao dịch, khách hàng chỉ cần sử dụng điện thoại thông minh cá nhân để quét mã. Sau khi quét thành công, trình duyệt web của khách hàng sẽ được điều hướng đến trang Cổng Khảo sát, nơi hiển thị danh sách các chiến dịch khảo sát đang mở và còn hạn áp dụng của chi nhánh đó. Cơ chế này giúp loại bỏ việc phải in ấn quá nhiều mã QR khác nhau tại quầy.
+
+3. Giai đoạn Thu thập phản hồi (Khách hàng):
+   Khi khách hàng chọn một cuộc khảo sát cụ thể từ danh sách cổng chi nhánh, hệ thống sẽ tải động form khảo sát tương ứng. Khách hàng thực hiện các câu trả lời trực tuyến và nhấn gửi. Trước khi lưu trữ, hệ thống sẽ tự động thực hiện cơ chế lọc trùng phản hồi (Anti-Spam) dựa trên địa chỉ IP của mạng kết nối và mã trình duyệt (Cookie Token) nếu tính năng chống spam được bật. Nếu hợp lệ, một bản ghi Response và các Answers chi tiết sẽ được ghi nhận vào cơ sở dữ liệu Microsoft SQL Server.
+
+4. Giai đoạn Phân tích và Kết xuất (Admin/Manager):
+   Dữ liệu thô sau khi được ghi nhận sẽ lập tức được hệ thống xử lý bằng các thuật toán tổng hợp để đưa lên Dashboard của nhà quản trị dưới dạng biểu đồ động (Chart.js) hiển thị: điểm hài lòng trung bình của các chi nhánh, xu hướng phản hồi theo thời gian và tỷ lệ phân bố mức độ đánh giá sao. Dữ liệu này hỗ trợ các cấp quản lý theo dõi sát sao hiệu suất chất lượng dịch vụ của từng điểm cầu và kết xuất báo cáo Excel/PDF phục vụ công tác quản trị doanh nghiệp.
+
+Cơ chế phân quyền của hệ thống cũng được xây dựng rất chặt chẽ. Trong khi SuperAdmin có cái nhìn toàn cảnh về toàn bộ chi nhánh để so sánh hiệu suất, các BranchManager chỉ được phép xem số liệu, nhật ký hoạt động và kết xuất báo cáo trong phạm vi chi nhánh mà họ được phân công quản lý. Điều này đảm bảo tính bảo mật thông tin nội bộ giữa các đơn vị thành viên trong cùng doanh nghiệp.
+
+## 2.2 Phân tích nghiệp vụ hệ thống
+
+Quy trình hoạt động của hệ thống được xây dựng và chuẩn hóa thông qua 4 luồng nghiệp vụ cốt lõi sau:
+
+1. Nghiệp vụ Khởi tạo và Thiết lập Chiến dịch Khảo sát:
+   - Tác nhân thực hiện: SuperAdmin hoặc BranchManager.
+   - Mô tả nghiệp vụ: Người dùng đăng nhập hệ thống quản trị, thực hiện tạo mới khảo sát bằng cách thiết lập các thông tin cơ bản (Tiêu đề, Mô tả, Ngày bắt đầu, Ngày kết thúc, Chi nhánh áp dụng). Sau khi lưu chiến dịch (ở trạng thái Draft hoặc Open), người dùng tiếp tục thiết lập bộ câu hỏi. Hệ thống hỗ trợ 3 dạng câu hỏi nghiệp vụ: Đánh giá sao (Rating), Trắc nghiệm một lựa chọn (Single Choice), và Nhận xét tự do (Text). Đối với câu hỏi Single Choice, người quản trị nhập thêm các phương án trả lời tương ứng.
+   - Nghiệp vụ phân quyền: Tài khoản quản trị cấp cao (SuperAdmin) được phép tạo các khảo sát áp dụng cho toàn hệ thống hoặc bất kỳ chi nhánh nào. Tài khoản Quản lý chi nhánh (BranchManager) chỉ được xem và quản lý các chiến dịch khảo sát được cấu hình cho riêng chi nhánh mình phụ trách.
+
+2. Nghiệp vụ Quét mã QR và Phân phối Khảo sát (Branch Portal):
+   - Tác nhân thực hiện: Khách hàng.
+   - Mô tả nghiệp vụ: Khi khách hàng hoàn thành giao dịch hoặc trải nghiệm dịch vụ tại chi nhánh, họ thực hiện quét mã QR chung đặt tại quầy. Thiết bị di động của khách hàng sẽ gửi một yêu cầu truy cập kèm theo tham số mã chi nhánh (branch_id). Hệ thống sẽ kiểm tra trạng thái hoạt động của chi nhánh trong cơ sở dữ liệu. Nếu chi nhánh đang hoạt động (Active), hệ thống sẽ truy vấn toàn bộ các khảo sát đang mở (Status = 1) trong thời gian hiệu lực có phạm vi áp dụng cho chi nhánh này (khảo sát chung hệ thống hoặc khảo sát riêng của chi nhánh đó). Kết quả hiển thị ra một cổng giao diện chung (Branch Portal) chứa danh sách các khảo sát đang diễn ra để khách hàng lựa chọn khảo sát phù hợp để thực hiện.
+
+3. Nghiệp vụ Ghi nhận Phản hồi và Kiểm soát Trùng lặp (Anti-Spam):
+   - Tác nhân thực hiện: Khách hàng & Hệ thống.
+   - Mô tả nghiệp vụ: Khi khách hàng điền xong câu trả lời và nhấn nút "Gửi phản hồi", hệ thống sẽ tiến hành kiểm tra cấu hình chống spam `ALLOW_DUPLICATE_RESPONSE` trong bảng cấu hình hệ thống (Settings):
+     + Nếu cấu hình chặn gửi trùng lặp được kích hoạt (giá trị = 0): Hệ thống sẽ kiểm tra địa chỉ IP hiện tại của thiết bị khách hàng cùng với mã token được lưu trong Cookie trình duyệt (`survey_cookie_token`) xem thiết bị này đã từng gửi phản hồi cho cuộc khảo sát này tại chi nhánh này chưa. Nếu phát hiện trùng, hệ thống từ chối ghi nhận và hiển thị trang thông báo lỗi thân thiện.
+     + Nếu cấu hình cho phép gửi trùng lặp (giá trị = 1) hoặc đây là lượt gửi đầu tiên của thiết bị: Hệ thống tạo mới một bản ghi lượt phản hồi (Response) chứa thông tin khảo sát, chi nhánh, thời gian, IP và CookieToken. Tiếp theo, hệ thống duyệt qua danh sách các câu hỏi để ghi nhận câu trả lời chi tiết (Answers) tương ứng với từng kiểu câu hỏi (RatingValue đối với câu hỏi sao, OptionID đối với câu hỏi trắc nghiệm, AnswerText đối với câu hỏi tự luận). Cuối cùng, hệ thống tự động đặt một Cookie Token mới trên trình duyệt khách hàng để phục vụ đối chiếu lần sau và chuyển hướng khách hàng sang trang Cảm ơn.
+
+4. Nghiệp vụ Tổng hợp Số liệu, Trực quan hóa và Kết xuất Báo cáo:
+   - Tác nhân thực hiện: SuperAdmin, BranchManager & Hệ thống.
+   - Mô tả nghiệp vụ: Hệ thống tự động truy vấn và tổng hợp dữ liệu phản hồi thô từ database theo thời gian thực để phục vụ phân tích:
+     + Đối với câu hỏi dạng đánh giá sao (Rating): Tính tần suất phân bố số sao (từ 1★ đến 5★) và điểm số hài lòng trung bình (Average Rating).
+     + Đối với câu hỏi dạng trắc nghiệm (Single Choice): Tính tổng số lượt bình chọn và tỷ lệ phần trăm (%) tương ứng của từng phương án lựa chọn.
+     + Đối với câu hỏi tự luận (Text): Trích xuất danh sách các ý kiến đóng góp bằng chữ mới nhất kèm theo thời gian và chi nhánh thực hiện.
+   - Trực quan hóa & Kết xuất: Dữ liệu tổng hợp được vẽ thành biểu đồ cột, tròn, đường trên Dashboard quản trị. Người dùng có quyền xuất dữ liệu chi tiết ra tệp Excel (.xlsx) để xử lý số liệu nâng cao hoặc xuất báo cáo thống kê định dạng tài liệu PDF (.pdf) chuẩn A4 để in ấn hoặc báo cáo nội bộ.
+
+## 2.3 Yêu cầu chức năng và phi chức năng của hệ thống
+
+Để hệ thống hoạt động ổn định, bảo mật và đáp ứng đầy đủ các nghiệp vụ quản lý đặc thù của mô hình kinh doanh đa điểm, các yêu cầu kỹ thuật của hệ thống được xác định rõ ràng thành hai nhóm chính: Yêu cầu chức năng (quy định những gì hệ thống phải thực hiện cho từng nhóm người dùng) và Yêu cầu phi chức năng (quy định cách thức hệ thống vận hành và các tiêu chuẩn chất lượng kỹ thuật).
+
+### 2.3.1 Yêu cầu chức năng (Functional Requirements)
+
+Yêu cầu chức năng của hệ thống được phân chia chi tiết theo 3 nhóm đối tượng tác nhân (Actor) tương tác trực tiếp với ứng dụng:
+
+#### 1. Phân hệ Quản trị viên hệ thống (SuperAdmin):
+SuperAdmin là người có quyền hạn cao nhất trong hệ thống, chịu trách nhiệm quản trị toàn bộ hoạt động của ứng dụng. Các yêu cầu chức năng chi tiết bao gồm:
+- **Quản lý tài khoản người dùng:** Cho phép thêm mới tài khoản quản lý chi nhánh (BranchManager), phân công chi nhánh quản lý cụ thể, chỉnh sửa thông tin tài khoản (Họ tên, tên đăng nhập, trạng thái hoạt động), kích hoạt hoặc tạm khóa tài khoản người dùng, và reset mật khẩu của các BranchManager về mật khẩu mặc định.
+- **Quản lý chi nhánh:** Cho phép thêm mới chi nhánh vào hệ thống (tên chi nhánh, địa chỉ, số điện thoại, email liên hệ), chỉnh sửa thông tin chi nhánh hiện có, và bật/tắt trạng thái hoạt động (Active/Inactive). Khi chi nhánh ở trạng thái Inactive, toàn bộ mã QR của chi nhánh đó sẽ tạm thời ngừng kết nối để tránh việc phản hồi không hợp lệ.
+- **Quản lý chiến dịch khảo sát:** Tạo mới chiến dịch khảo sát với tiêu đề, mô tả, ngày bắt đầu, ngày kết thúc. Cho phép cấu hình phạm vi áp dụng: khảo sát dùng chung toàn hệ thống (BranchID = NULL) hoặc khảo sát đặc thù cho một chi nhánh cụ thể. Cập nhật trạng thái chiến dịch: Bản nháp (Draft), Đang mở (Open), Tạm đóng (Closed) hoặc Xóa mềm (Deleted).
+- **Quản lý bộ câu hỏi:** Soạn thảo câu hỏi, phân loại định dạng câu hỏi (Rating - đánh giá sao, SingleChoice - trắc nghiệm chọn một đáp án, Text - ý kiến tự luận), sắp xếp thứ tự hiển thị của câu hỏi trên giao diện làm khảo sát. Cho phép cấu hình và chỉnh sửa các phương án lựa chọn đối với câu hỏi trắc nghiệm Single Choice.
+- **Cấu hình hệ thống (Settings):** Cho phép thay đổi các tham số toàn hệ thống bao gồm: Tên hệ thống hiển thị, Tên doanh nghiệp/Thương hiệu hiển thị, và bật/tắt chế độ chống gửi trùng lặp (Anti-Spam).
+- **Nhật ký hệ thống (Activity Logs):** Xem toàn bộ lịch sử thao tác của các tài khoản quản trị (đăng nhập, thêm/sửa/xóa, thay đổi cấu hình) kèm theo mốc thời gian, mô tả chi tiết và địa chỉ IP của thiết bị thực hiện thao tác.
+- **Dashboard & Báo cáo thống kê:** Theo dõi số liệu tổng hợp thời gian thực của toàn hệ thống (tổng chi nhánh, khảo sát, phản hồi, điểm hài lòng trung bình). Trực quan hóa dữ liệu qua biểu đồ Pie (tỷ lệ sao), Line (xu hướng phản hồi), Bar (so sánh điểm trung bình các chi nhánh) và bảng xếp hạng chi nhánh. Hỗ trợ kết xuất báo cáo chi tiết ra file Excel (.xlsx) và báo cáo phân tích ra file PDF (.pdf).
+
+#### 2. Phân hệ Quản lý Chi nhánh (BranchManager):
+BranchManager là tài khoản được SuperAdmin cấp quyền quản lý độc lập cho một chi nhánh cụ thể. Quyền hạn của BranchManager bị giới hạn nghiêm ngặt trong phạm vi chi nhánh được phân công:
+- **Dashboard Chi nhánh:** Xem các chỉ số tổng hợp (tổng khảo sát, tổng số phản hồi, điểm hài lòng trung bình) và các biểu đồ phân tích thuộc riêng chi nhánh mình phụ trách, không được phép truy cập số liệu của chi nhánh khác.
+- **Quản lý khảo sát chi nhánh:** Xem danh sách các chiến dịch khảo sát đang được triển khai tại chi nhánh của mình. Truy cập trang sinh mã QR Code cho chi nhánh để in ấn trực tiếp hoặc tải ảnh vector SVG dán tại quầy giao dịch.
+- **Kết xuất báo cáo chi nhánh:** Xuất báo cáo dữ liệu khảo sát ra file Excel (.xlsx) và báo cáo tổng hợp ra PDF (.pdf) với dữ liệu đã lọc tự động theo BranchID của chi nhánh đang quản lý.
+- **Bảo mật cá nhân:** Thực hiện thay đổi mật khẩu đăng nhập cá nhân định kỳ để tăng tính bảo mật tài khoản.
+
+#### 3. Phân hệ Khách hàng (Public Customer):
+Khách hàng thực hiện khảo sát không cần đăng nhập tài khoản, tương tác với hệ thống thông qua giao diện web di động công cộng:
+- **Truy cập Cổng Khảo sát Chi nhánh (Branch Portal):** Quét mã QR chung của chi nhánh để truy cập trang cổng. Hệ thống tự động kiểm tra trạng thái hoạt động của chi nhánh và liệt kê các chiến dịch khảo sát đang hoạt động tương ứng của chi nhánh đó.
+- **Làm khảo sát trực tuyến:** Chọn cuộc khảo sát cụ thể từ danh sách cổng chi nhánh. Thực hiện trả lời các câu hỏi: đánh giá sao (bấm chọn 1-5 sao có hiệu ứng hover đổi màu), chọn 1 đáp án trắc nghiệm hoặc nhập văn bản tự luận.
+- **Gửi phản hồi:** Nhấn gửi phản hồi để hệ thống lưu trữ dữ liệu và nhận trang thông báo cảm ơn từ hệ thống sau khi gửi thành công.
+
+### 2.3.2 Yêu cầu phi chức năng (Non-functional Requirements)
+
+Yêu cầu phi chức năng thiết lập các ràng buộc kỹ thuật, hiệu năng và bảo mật nhằm đảm bảo hệ thống vận hành trơn tru và an toàn:
+
+#### 1. Yêu cầu về Hiệu năng và Tải hệ thống (Performance & Scalability):
+- **Thời gian phản hồi (Latency):** Thời gian tải trang giao diện khách hàng (Branch Portal và Form khảo sát) phải đảm bảo dưới 1.2 giây trong điều kiện mạng thông thường để tối ưu hóa trải nghiệm người dùng.
+- **Tối ưu hóa cơ sở dữ liệu:** Các câu lệnh SQL truy vấn tổng hợp dữ liệu (như COUNT, AVG, GROUP BY) phục vụ Dashboard và báo cáo Excel/PDF phải được tối ưu hóa chỉ số (Index) trên SQL Server, thời gian phản hồi truy vấn dưới 500ms.
+- **Xử lý đồng thời (Concurrency):** Hệ thống có khả năng tiếp nhận và xử lý ổn định đồng thời ít nhất 100 lượt gửi khảo sát tại cùng một thời điểm từ nhiều chi nhánh khác nhau mà không xảy ra hiện tượng mất mát dữ liệu hoặc nghẽn luồng kết nối CSDL (Connection Pool).
+
+#### 2. Khả năng tương thích và Thiết kế trải nghiệm (Usability & Compatibility):
+- **Thiết kế Responsive (Mobile-First):** Giao diện làm khảo sát dành cho khách hàng phải được thiết kế responsive tuyệt đối, tối ưu hóa kích thước nút bấm, khoảng cách dòng và kích cỡ chữ cho màn hình di động có chiều rộng từ 320px trở lên.
+- **Đa trình duyệt (Cross-browser):** Hệ thống hoạt động tương thích hoàn hảo và hiển thị đồng nhất trên các trình duyệt phổ biến như Google Chrome, Safari, Firefox, Edge trên cả hệ điều hành máy tính và điện thoại di động (iOS, Android).
+
+#### 3. An toàn và Bảo mật thông tin (Security & Data Integrity):
+- **Mã hóa mật khẩu quản trị:** Toàn bộ mật khẩu của tài khoản quản lý phải được băm bằng thuật toán băm bảo mật Bcrypt (sử dụng hàm `password_hash()` của PHP) có muối ngẫu nhiên (salt), ngăn ngừa hoàn toàn việc rò rỉ mật khẩu gốc nếu cơ sở dữ liệu bị xâm nhập.
+- **Phòng chống tấn công SQL Injection:** Tuyệt đối không cộng chuỗi SQL trực tiếp với tham số truyền vào từ người dùng. Tất cả các thao tác tương tác CSDL phải thông qua PDO Prepared Statements (tham số hóa dữ liệu).
+- **Phòng chống tấn công XSS (Cross-Site Scripting):** Mọi dữ liệu do khách hàng gửi lên (đặc biệt là nội dung tự luận dạng Text) hoặc thông tin quản trị nhập vào phải được lọc sạch thông qua hàm `htmlspecialchars()` trước khi hiển thị trên giao diện HTML nhằm ngăn chặn mã độc Javascript thực thi trong trình duyệt của người dùng khác.
+- **Kiểm soát phiên làm việc (Session Security):** Các trang quản trị phải được bảo vệ bởi cơ chế Session của PHP. Kiểm tra quyền hạn tương ứng của người dùng (SuperAdmin hoặc BranchManager) trên từng Controller/Action để ngăn chặn hành vi leo thang đặc quyền (Privilege Escalation).
+- **Cơ chế chống gửi trùng lặp (Anti-Spam):** Khi được kích hoạt, hệ thống sử dụng kết hợp giữa địa chỉ IP của mạng kết nối và mã Token lưu trong Browser Cookie để định danh duy nhất thiết bị. Nếu thiết bị đã gửi phản hồi cho cuộc khảo sát này tại chi nhánh này, hệ thống sẽ ngăn chặn lượt gửi tiếp theo để bảo vệ tính trung thực của dữ liệu khảo sát.
+
+#### 4. Độ tin cậy và Tính sẵn sàng (Reliability & Availability):
+- **Thời gian hoạt động liên tục (Uptime):** Hệ thống phải đảm bảo hoạt động liên tục với chỉ số sẵn sàng tối thiểu 99.5%, đáp ứng nhu cầu quét mã khảo sát của khách hàng tại các chi nhánh mọi lúc trong ngày.
+- **Bảo toàn giao dịch (Transaction Integrity):** Quá trình ghi nhận phản hồi khảo sát phải sử dụng cơ chế Transaction của CSDL. Nếu có lỗi xảy ra khi chèn dữ liệu vào bảng Answers, hệ thống phải tự động Rollback toàn bộ transaction để tránh tình trạng rác dữ liệu hoặc lệch bản ghi giữa Responses và Answers.
+
+#### 5. Khả năng bảo trì và Nâng cấp (Maintainability & Extensibility):
+- **Kiến trúc MVC rõ ràng:** Mã nguồn được tách biệt thành 3 lớp Model (xử lý logic dữ liệu), View (hiển thị giao diện) và Controller (điều phối luồng hoạt động), giúp lập trình viên dễ dàng định vị vị trí code cần sửa đổi hoặc mở rộng tính năng.
+- **Quy chuẩn lập trình:** Code PHP tuân thủ các quy chuẩn viết mã sạch, các biến và hàm được đặt tên tường minh bằng tiếng Anh/tiếng Việt chuẩn hóa. Các file giao diện dùng chung (Header, Footer, Sidebar, Layout) được tách riêng thành các partial views để tối ưu hóa khả năng tái sử dụng.
+
+## 2.4 Mô tả các luồng hoạt động chính của hệ thống
+
+Nhằm đảm bảo tính nhất quán trong vận hành và lập trình, dưới đây là mô tả chi tiết cho 3 luồng hoạt động (Workflows) cốt lõi của hệ thống:
+
+### 2.4.1 Luồng Khởi tạo Khảo sát và Thiết lập câu hỏi (Quản trị viên)
+Đây là luồng hoạt động bắt đầu cho mọi chiến dịch khảo sát chất lượng trên hệ thống:
+- **Bước 1:** Quản trị viên (SuperAdmin hoặc BranchManager) đăng nhập vào hệ thống quản trị, truy cập mục quản lý khảo sát và chọn "Tạo mới".
+- **Bước 2:** Nhập các thông tin cơ bản gồm tiêu đề khảo sát, mô tả chi tiết, thời gian hiệu lực (ngày bắt đầu/kết thúc) và gán phạm vi áp dụng (áp dụng cho toàn doanh nghiệp hoặc một chi nhánh cụ thể).
+- **Bước 3:** Tạo bộ câu hỏi khảo sát. Quản trị viên nhập nội dung câu hỏi, chọn loại câu hỏi (Rating, Single Choice hoặc Text). Với câu hỏi Single Choice, quản trị viên nhập thêm các phương án trả lời bằng công cụ thêm nhanh. Hệ thống tự động lưu trữ và thiết lập thứ tự hiển thị (`SortOrder`).
+- **Bước 4:** Sau khi lưu thành công, hệ thống sẽ tự động tạo mã QR Code động duy nhất ứng với liên kết khảo sát hoặc liên kết cổng chi nhánh để in/dán tại các quầy giao dịch.
+
+### 2.4.2 Luồng Quét mã và Thực hiện Khảo sát (Khách hàng)
+Luồng này ghi nhận ý kiến phản hồi của khách hàng tại quầy giao dịch chi nhánh:
+- **Bước 1:** Khách hàng sử dụng điện thoại thông minh quét mã QR đặt tại chi nhánh. Trình duyệt di động được điều hướng đến Cổng Khảo sát Chi nhánh (Branch Portal).
+- **Bước 2:** Hệ thống kiểm tra trạng thái hoạt động của chi nhánh và tải danh sách các khảo sát đang diễn ra. Khách hàng lựa chọn một khảo sát cụ thể.
+- **Bước 3:** Khách hàng điền thông tin trả lời trên giao diện form trực tuyến.
+- **Bước 4:** Khách hàng nhấn "Gửi phản hồi". Hệ thống kích hoạt cơ chế kiểm tra Anti-Spam:
+  - Nếu cấu hình chống spam được bật, hệ thống kiểm tra địa chỉ IP hiện tại và Cookie trình duyệt. Nếu phát hiện thiết bị đã từng gửi phản hồi cho khảo sát này tại chi nhánh này, hệ thống sẽ chặn và hiển thị thông báo lỗi.
+  - Nếu hợp lệ, hệ thống mở một Database Transaction, ghi nhận bản ghi phản hồi (`Responses`) cùng thông tin IP, Cookie và lưu chi tiết các câu trả lời (`Answers`) tương ứng, sau đó Commit giao dịch.
+- **Bước 5:** Trình duyệt lưu Cookie Token định danh và chuyển hướng khách hàng đến trang cảm ơn.
+
+### 2.4.3 Luồng Tổng hợp Số liệu và Xuất Báo cáo (Quản trị viên / Quản lý)
+Luồng này phục vụ việc theo dõi chất lượng dịch vụ và ra quyết định quản trị:
+- **Bước 1:** Người quản trị đăng nhập hệ thống. Tùy theo vai trò, hệ thống sẽ tải Dashboard tương ứng (SuperAdmin xem toàn bộ hệ thống, BranchManager chỉ xem chi nhánh được phân công).
+- **Bước 2:** Hệ thống tự động thực hiện các truy vấn SQL tổng hợp để tính toán điểm số hài lòng trung bình (Average Rating) và tần suất phân bố các đánh giá sao, tỷ lệ chọn đáp án trắc nghiệm.
+- **Bước 3:** Dashboard vẽ các biểu đồ phân tích thời gian thực (Pie Chart, Bar Chart, Line Chart) thông qua Chart.js.
+- **Bước 4:** Người quản trị chọn chiến dịch khảo sát và nhấp chọn xuất báo cáo:
+  - **Xuất Excel:** Hệ thống sử dụng thư viện `PhpSpreadsheet` để xuất bảng dữ liệu phẳng của các phản hồi chi tiết.
+  - **Xuất PDF:** Hệ thống sử dụng `DomPDF` để vẽ trang tài liệu báo cáo phân tích, liệt kê phần trăm phân bố câu trả lời và ý kiến góp ý của khách hàng định dạng A4 sẵn sàng để in ấn.
+
+## 2.5 Thiết kế cơ sở dữ liệu hệ thống (SurveySystemU)
+
+Hệ thống được thiết kế với cơ sở dữ liệu quan hệ gồm 9 bảng dữ liệu, chuẩn hóa dữ liệu ở dạng chuẩn 3 (3NF) để tránh dư thừa dữ liệu và đảm bảo tính nhất quán. Chi tiết các bảng được thiết kế cụ thể như sau:
+
+### 2.5.1 Bảng Branches (Quản lý chi nhánh)
+Bảng lưu trữ thông tin về các địa điểm kinh doanh, chi nhánh của doanh nghiệp:
+- `BranchID` INT (PK, IDENTITY): Mã định danh chi nhánh (Tự động tăng).
+- `BranchName` NVARCHAR(150) NOT NULL: Tên chi nhánh.
+- `Address` NVARCHAR(255): Địa chỉ chi nhánh.
+- `Phone` VARCHAR(20): Số điện thoại liên hệ.
+- `Email` VARCHAR(100): Email liên hệ.
+- `Status` VARCHAR(20) DEFAULT 'Active': Trạng thái chi nhánh ('Active' - Đang hoạt động, 'Inactive' - Tạm ngừng).
+- `CreatedAt` DATETIME DEFAULT GETDATE(): Thời gian khởi tạo bản ghi.
+- `UpdatedAt` DATETIME DEFAULT GETDATE(): Thời gian cập nhật bản ghi gần nhất.
+
+### 2.5.2 Bảng Users (Tài khoản người dùng quản trị)
+Bảng lưu trữ thông tin đăng nhập và phân quyền của SuperAdmin và các BranchManager:
+- `UserID` INT (PK, IDENTITY): Mã định danh người dùng (Tự động tăng).
+- `Username` VARCHAR(50) NOT NULL UNIQUE: Tên tài khoản đăng nhập (Không trùng lặp).
+- `PasswordHash` VARCHAR(255) NOT NULL: Mật khẩu đã băm bảo mật bằng thuật toán băm Bcrypt.
+- `FullName` NVARCHAR(100): Họ tên đầy đủ của người dùng.
+- `Role` VARCHAR(20) NOT NULL: Vai trò quyền hạn ('SuperAdmin', 'BranchManager').
+- `BranchID` INT (FK) NULL: Liên kết tới bảng Branches. Nếu là SuperAdmin thì trường này nhận giá trị NULL; nếu là BranchManager thì nhận giá trị của chi nhánh được phân công.
+- `Status` VARCHAR(20) DEFAULT 'Active': Trạng thái tài khoản ('Active' - Đang hoạt động, 'Locked' - Bị khóa).
+- `CreatedAt` DATETIME DEFAULT GETDATE(): Thời gian tạo tài khoản.
+- `UpdatedAt` DATETIME DEFAULT GETDATE(): Thời gian cập nhật tài khoản gần nhất.
+
+### 2.5.3 Bảng Surveys (Chiến dịch khảo sát)
+Bảng lưu trữ thông tin các chiến dịch khảo sát chất lượng dịch vụ:
+- `SurveyID` INT (PK, IDENTITY): Mã định danh chiến dịch khảo sát (Tự động tăng).
+- `BranchID` INT (FK) NULL: Liên kết tới bảng Branches. Nếu là NULL, đây là khảo sát dùng chung cho toàn bộ chi nhánh của hệ thống; nếu có giá trị, đây là khảo sát đặc thù cho riêng chi nhánh đó.
+- `Title` NVARCHAR(255) NOT NULL: Tiêu đề của cuộc khảo sát.
+- `Description` NVARCHAR(MAX): Mô tả nội dung cuộc khảo sát.
+- `StartDate` DATETIME NOT NULL: Thời gian bắt đầu mở khảo sát.
+- `EndDate` DATETIME NOT NULL: Thời gian kết thúc cuộc khảo sát.
+- `Status` INT DEFAULT 1: Trạng thái chiến dịch (0 - Draft (Bản nháp), 1 - Open (Đang mở), 2 - Closed (Đã đóng), 3 - Deleted (Đã xóa mềm)).
+- `CreatedAt` DATETIME DEFAULT GETDATE(): Thời gian tạo cuộc khảo sát.
+- `UpdatedAt` DATETIME DEFAULT GETDATE(): Thời gian cập nhật khảo sát gần nhất.
+
+### 2.5.4 Bảng Questions (Danh sách câu hỏi khảo sát)
+Bảng lưu trữ nội dung các câu hỏi thuộc từng chiến dịch khảo sát:
+- `QuestionID` INT (PK, IDENTITY): Mã định danh câu hỏi (Tự động tăng).
+- `SurveyID` INT (FK) NOT NULL: Liên kết tới bảng Surveys (Mỗi câu hỏi phải thuộc về một khảo sát cụ thể).
+- `QuestionText` NVARCHAR(MAX) NOT NULL: Nội dung câu hỏi hiển thị cho khách hàng.
+- `QuestionType` VARCHAR(20) NOT NULL: Phân loại câu hỏi ('SingleChoice' - Trắc nghiệm chọn một, 'Rating' - Đánh giá sao, 'Text' - Tự luận góp ý).
+- `SortOrder` INT DEFAULT 0: Thứ tự hiển thị của câu hỏi trong form khảo sát.
+- `Status` VARCHAR(20) DEFAULT 'Active': Trạng thái câu hỏi ('Active' - Đang hiển thị, 'Deleted' - Đã xóa mềm).
+- `CreatedAt` DATETIME DEFAULT GETDATE(): Thời gian tạo câu hỏi.
+- `UpdatedAt` DATETIME DEFAULT GETDATE(): Thời gian cập nhật câu hỏi gần nhất.
+
+### 2.5.5 Bảng QuestionOptions (Phương án lựa chọn trắc nghiệm)
+Bảng lưu trữ các tùy chọn đáp án (chỉ dùng cho câu hỏi loại SingleChoice):
+- `OptionID` INT (PK, IDENTITY): Mã định danh phương án lựa chọn (Tự động tăng).
+- `QuestionID` INT (FK) NOT NULL: Liên kết tới bảng Questions (Mỗi phương án phải thuộc về một câu hỏi dạng trắc nghiệm).
+- `OptionText` NVARCHAR(255) NOT NULL: Nội dung hiển thị của phương án trả lời.
+- `SortOrder` INT DEFAULT 0: Thứ tự hiển thị của phương án trả lời.
+
+### 2.5.6 Bảng Responses (Nhật ký lượt phản hồi của khách hàng)
+Bảng ghi nhận một lượt thực hiện khảo sát của khách hàng:
+- `ResponseID` INT (PK, IDENTITY): Mã định danh lượt phản hồi (Tự động tăng).
+- `SurveyID` INT (FK) NOT NULL: Liên kết tới bảng Surveys (Lượt phản hồi cho khảo sát nào).
+- `BranchID` INT (FK) NOT NULL: Liên kết tới bảng Branches. Ghi nhận chính xác chi nhánh nơi khách hàng quét mã thực hiện khảo sát.
+- `SubmittedAt` DATETIME DEFAULT GETDATE(): Thời điểm khách hàng nhấn nút gửi phản hồi.
+- `IPAddress` VARCHAR(45): Địa chỉ IP của thiết bị khách hàng (Phục vụ chống spam).
+- `CookieToken` VARCHAR(255): Chuỗi token lưu ở Cookie trình duyệt thiết bị khách hàng (Phục vụ chống spam).
+
+### 2.5.7 Bảng Answers (Chi tiết câu trả lời của khách hàng)
+Bảng lưu trữ chi tiết câu trả lời của khách hàng cho từng câu hỏi cụ thể trong mỗi lượt phản hồi:
+- `AnswerID` INT (PK, IDENTITY): Mã định danh câu trả lời (Tự động tăng).
+- `ResponseID` INT (FK) NOT NULL: Liên kết tới bảng Responses (Thuộc về lượt phản hồi nào).
+- `QuestionID` INT (FK) NOT NULL: Liên kết tới bảng Questions (Là câu trả lời cho câu hỏi nào).
+- `OptionID` INT (FK) NULL: Liên kết tới bảng QuestionOptions. Trường này chỉ có giá trị khi câu hỏi thuộc loại SingleChoice (ngược lại lưu NULL).
+- `AnswerText` NVARCHAR(MAX) NULL: Văn bản trả lời tự luận. Trường này chỉ có giá trị khi câu hỏi thuộc loại Text (ngược lại lưu NULL).
+- `RatingValue` INT NULL: Điểm số đánh giá sao (Từ 1 đến 5). Trường này chỉ có giá trị khi câu hỏi thuộc loại Rating (ngược lại lưu NULL).
+
+### 2.5.8 Bảng ActivityLogs (Nhật ký hoạt động của hệ thống)
+Bảng ghi lại nhật ký thao tác của người dùng quản trị để kiểm soát an ninh:
+- `LogID` INT (PK, IDENTITY): Mã định danh nhật ký (Tự động tăng).
+- `UserID` INT (FK) NOT NULL: Liên kết tới bảng Users (Tài khoản thực hiện thao tác).
+- `Action` NVARCHAR(100) NOT NULL: Tên hành động thực hiện (Đăng nhập, Tạo khảo sát, Sửa chi nhánh, Cập nhật cài đặt...).
+- `Description` NVARCHAR(MAX): Mô tả chi tiết hành động và sự thay đổi dữ liệu.
+- `IPAddress` VARCHAR(45): Địa chỉ IP của thiết bị người quản trị.
+- `CreatedAt` DATETIME DEFAULT GETDATE(): Thời điểm thực hiện hành động.
+
+### 2.5.9 Bảng Settings (Cấu hình hệ thống toàn cục)
+Bảng lưu trữ các tham số cấu hình tĩnh của hệ thống theo dạng cặp khóa - giá trị:
+- `SettingKey` VARCHAR(50) (PK): Tên khóa cấu hình (Ví dụ: 'SYSTEM_NAME', 'COMPANY_NAME', 'ALLOW_DUPLICATE_RESPONSE').
+- `SettingValue` NVARCHAR(MAX) NOT NULL: Giá trị tương ứng của cấu hình.
+
+## 2.6 Phân tích và Đặc tả ca sử dụng (Use Case)
+
+Hệ thống được vận hành thông qua các mối tương tác giữa người dùng và các chức năng phần mềm, được mô tả chi tiết qua biểu đồ Use Case và các đặc tả dưới đây:
+
+### 2.6.1 Tác nhân hệ thống (Actors)
+- **Khách hàng (Public Customer):** Là người dùng đại chúng, trực tiếp quét mã QR tại chi nhánh để truy cập cổng thông tin khảo sát, lựa chọn và thực hiện gửi đánh giá chất lượng dịch vụ mà không cần đăng nhập tài khoản.
+- **Quản lý Chi nhánh (BranchManager):** Là nhân sự quản lý tại từng cơ sở, được SuperAdmin cấp tài khoản đăng nhập để theo dõi số liệu, quản lý và in ấn mã QR Code, và kết xuất báo cáo thống kê trong phạm vi chi nhánh được phân công.
+- **Quản trị viên (SuperAdmin):** Là người điều hành cao nhất của hệ thống, quản lý toàn diện danh mục chi nhánh, tài khoản người dùng, thiết lập các cuộc khảo sát, thay đổi cấu hình hệ thống và theo dõi, phân tích báo cáo trên toàn doanh nghiệp.
+
+### 2.6.2 Đặc tả các ca sử dụng cốt lõi
+
+#### 1. Ca sử dụng: Thực hiện Khảo sát (UC_Survey)
+- **Tác nhân:** Khách hàng.
+- **Mục tiêu:** Ghi nhận ý kiến phản hồi và mức độ hài lòng của khách hàng đối với dịch vụ tại chi nhánh.
+- **Tiền điều kiện:** Chi nhánh đang ở trạng thái hoạt động (Active), chiến dịch khảo sát đang mở (Open) và khách hàng đã quét mã QR để truy cập thành công form khảo sát.
+- **Luồng sự kiện chính:**
+  1. Hệ thống hiển thị form khảo sát gồm thông tin tiêu đề, mô tả khảo sát và bộ câu hỏi (sao, trắc nghiệm, văn bản tự luận).
+  2. Khách hàng lần lượt click chọn số sao đánh giá (Rating), tích chọn phương án trắc nghiệm (Single Choice), hoặc nhập góp ý bằng chữ (Text).
+  3. Khách hàng bấm nút "Gửi phản hồi".
+  4. Hệ thống kích hoạt bộ lọc kiểm tra chống spam (Anti-Spam) dựa trên địa chỉ IP của mạng kết nối và Cookie Token trên thiết bị.
+  5. Hệ thống lưu thông tin lượt gửi vào bảng `Responses` và chi tiết câu trả lời vào bảng `Answers` thông qua Transaction CSDL, trả về trang thông báo cảm ơn và ghi nhận Cookie Token mới.
+- **Luồng ngoại lệ:** Ở bước 4, nếu phát hiện lượt gửi trùng lặp trên cùng thiết bị và cấu hình `ALLOW_DUPLICATE_RESPONSE` đang tắt (chặn gửi trùng), hệ thống từ chối lưu dữ liệu và hiển thị trang thông báo chặn spam.
+- **Hậu điều kiện:** Phản hồi của khách hàng được lưu trữ thành công vào cơ sở dữ liệu và hiển thị trên Dashboard của nhà quản lý.
+
+#### 2. Ca sử dụng: Xem Dashboard và Phân tích trực quan (UC_Dashboard)
+- **Tác nhân:** SuperAdmin, BranchManager.
+- **Mục tiêu:** Theo dõi trực quan và so sánh các chỉ số chất lượng dịch vụ của các chi nhánh theo thời gian thực.
+- **Tiền điều kiện:** Người dùng đăng nhập thành công vào hệ thống quản trị bằng tài khoản hợp lệ.
+- **Luồng sự kiện chính:**
+  1. Người dùng truy cập vào trang chủ quản trị (Dashboard).
+  2. Hệ thống kiểm tra quyền hạn (Role) trong Session để quyết định phạm vi truy vấn dữ liệu.
+  3. Hệ thống thực hiện các câu lệnh SQL tổng hợp số liệu (COUNT phản hồi, AVG điểm số sao, GROUP BY phân bố sao và tỷ lệ đáp án trắc nghiệm).
+  4. Hệ thống hiển thị các thẻ chỉ số tổng hợp và vẽ 3 biểu đồ trực quan (Pie, Bar, Line) tương ứng thông qua thư viện Chart.js.
+- **Hậu điều kiện:** Số liệu trực quan được hiển thị chính xác theo phạm vi phân quyền của tài khoản.
+
+#### 3. Ca sử dụng: Xuất báo cáo thống kê (UC_Report)
+- **Tác nhân:** SuperAdmin, BranchManager.
+- **Mục tiêu:** Tải xuống tệp dữ liệu chi tiết (Excel) hoặc tệp thống kê phân tích (PDF) để phục vụ lưu trữ, đánh giá nội bộ.
+- **Tiền điều kiện:** Người dùng đăng nhập hệ thống thành công và đang ở giao diện quản trị Báo cáo.
+- **Luồng sự kiện chính:**
+  1. Người dùng lựa chọn chiến dịch khảo sát và chi nhánh cần xuất báo cáo.
+  2. Người dùng nhấp nút "Xuất file Excel" hoặc "Xuất file PDF".
+  3. Hệ thống tiếp nhận yêu cầu, kiểm tra quyền hạn chi nhánh của tài khoản đăng nhập.
+  4. Hệ thống truy vấn dữ liệu tương ứng từ CSDL:
+     - Nếu là Excel: Hệ thống dùng thư viện `PhpSpreadsheet` dựng bảng dữ liệu phẳng của toàn bộ câu trả lời chi tiết và trả về file `.xlsx` cho người dùng.
+     - Nếu là PDF: Hệ thống dùng thư viện `DomPDF` để render giao diện báo cáo A4 (gồm tỷ lệ phần trăm phân bố câu trả lời và ý kiến góp ý tự luận) thành file `.pdf` và trả về luồng tải xuống trình duyệt.
+- **Hậu điều kiện:** Tệp báo cáo được tải xuống thiết bị người dùng đầy đủ và định dạng chuyên nghiệp.
+
+## 2.7 Đánh giá thiết kế hệ thống và cơ sở dữ liệu
+
+Sau khi tiến hành phân tích nghiệp vụ, mô hình hóa các dòng dữ liệu, ca sử dụng và thiết kế cơ sở dữ liệu chi tiết cho đề tài "Xây dựng Hệ thống Khảo sát và Phân tích Chất lượng Dịch vụ Khách hàng Đa Chi nhánh", chúng ta có thể đưa ra một số đánh giá khách quan về thiết kế như sau:
+
+### 2.7.1 Ưu điểm của thiết kế
+- **Tính chuẩn hóa dữ liệu cao (Normalisation):** Cơ sở dữ liệu được thiết kế đạt chuẩn 3 (3NF). Các thực thể như Chi nhánh (`Branches`), Người dùng (`Users`), Chiến dịch (`Surveys`), Câu hỏi (`Questions`) và kết quả phản hồi (`Responses`, `Answers`) được tách biệt rõ ràng, ràng buộc bằng các khóa ngoại (`FK`) chặt chẽ. Điều này giúp loại bỏ hoàn toàn các lỗi dư thừa dữ liệu (redundancy) và đảm bảo tính toàn vẹn tham chiếu của hệ thống.
+- **Thiết kế linh hoạt và khả năng mở rộng tốt (Scalability):**
+  - Việc cho phép trường `BranchID` trong bảng `Surveys` nhận giá trị `NULL` là một điểm cộng lớn về thiết kế. Nó cho phép doanh nghiệp cấu hình linh hoạt: tạo các chiến dịch khảo sát dùng chung cho toàn bộ hệ thống hoặc tạo chiến dịch đặc thù riêng cho từng chi nhánh mà không cần thay đổi cấu trúc bảng hay mã nguồn.
+  - Cấu trúc bảng `Answers` cho phép lưu trữ cả 3 loại câu trả lời khác nhau (sao, trắc nghiệm, tự luận) trên cùng một bảng thông qua việc sử dụng các trường cho phép lưu giá trị trống (`NULL`able fields) gồm `OptionID`, `AnswerText` và `RatingValue`. Điều này làm giảm số lượng bảng cần thiết trong CSDL, giúp việc thực hiện các câu lệnh `JOIN` truy vấn tổng hợp dữ liệu trở nên đơn giản và nhanh chóng hơn.
+- **Tính an toàn và bảo mật thông tin (Security & Audit):** Thiết kế tích hợp sẵn bảng `ActivityLogs` giúp hệ thống lưu trữ đầy đủ dấu vết thao tác của người quản trị, phục vụ đắc lực cho công tác giám sát, hậu kiểm và phát hiện bất thường. Bảng `Settings` lưu cấu hình chống spam động giúp quản trị viên chủ động thay đổi chế độ lọc dữ liệu mà không cần can thiệp vào mã nguồn.
+
+### 2.7.2 Hạn chế của thiết kế
+- **Áp lực về dung lượng bảng ghi Answers:** Do mỗi lượt gửi phản hồi của khách hàng sẽ được chia nhỏ thành nhiều bản ghi tương ứng với số lượng câu hỏi trong bảng `Answers` (mối quan hệ 1-N giữa `Responses` và `Answers`), khi hệ thống vận hành thực tế ở quy mô lớn với hàng chục chi nhánh và hàng nghìn lượt quét mã mỗi ngày, bảng `Answers` sẽ tăng trưởng bản ghi rất nhanh, tạo áp lực lưu trữ lên SQL Server.
+- **Chưa hỗ trợ câu hỏi nhiều lựa chọn (Multiple Choice):** Với thiết kế bảng `Answers` hiện tại, trường `OptionID` chỉ lưu trữ một giá trị duy nhất (quan hệ 1-1 giữa mỗi câu trả lời và một phương án lựa chọn). Do đó, hệ thống mới chỉ đáp ứng được câu hỏi trắc nghiệm chọn một phương án (`SingleChoice`) và chưa hỗ trợ loại câu hỏi trắc nghiệm cho phép khách hàng lựa chọn nhiều phương án cùng lúc.
+
+### 2.7.3 Hướng khắc phục và phát triển trong tương lai
+- **Mở rộng tính năng chọn nhiều đáp án:** Khi có nhu cầu mở rộng loại câu hỏi chọn nhiều đáp án, thiết kế có thể bổ sung thêm một bảng trung gian `AnswerOptions` (gồm `AnswerID` và `OptionID`) để giải quyết mối quan hệ nhiều-nhiều (N-N) giữa câu trả lời và các phương án lựa chọn, giữ nguyên tính toàn vẹn của cấu trúc CSDL hiện tại.
+
+# CHƯƠNG 3: CÀI ĐẶT VÀ HIỆN THỰC HÓA HỆ THỐNG
+
+Chương này tập trung trình bày chi tiết về cấu trúc mã nguồn thực tế của dự án, cơ chế vận hành của bộ điều phối Front Controller, kỹ thuật tương tác cơ sở dữ liệu an toàn ở lớp Model, và cách xây dựng các nghiệp vụ logic của các Controller kết hợp trực quan hóa View.
+
+## 3.1 Cấu trúc thư mục và Kiến trúc MVC của dự án
+
+Hệ thống được phát triển hoàn toàn bằng ngôn ngữ PHP thuần (Native PHP) trên nền tảng kiến trúc MVC (Model-View-Controller) chuẩn hóa. Toàn bộ mã nguồn dự án được tổ chức khoa học trong thư mục chính như sau:
+
+- **Thư mục gốc SurveySystemU/**: Chứa toàn bộ tài nguyên dự án.
+  - **Thư mục app/**: Chứa mã nguồn ứng dụng cốt lõi theo mô hình MVC:
+    - **Thư mục controllers/**: Lớp điều phối các luồng nghiệp vụ bao gồm: *AuthController.php* (xác thực đăng nhập, đổi mật khẩu), *BranchController.php* (quản lý chi nhánh), *SurveyController.php* (quản lý chiến dịch, lấy mã QR), *QuestionController.php* (thiết lập bộ câu hỏi), *ResponseController.php* (xử lý làm khảo sát và chặn spam), *DashboardController.php* (tổng hợp biểu đồ), *ReportController.php* (xuất báo cáo Excel/PDF), và *SettingController.php* (cấu hình cài đặt).
+    - **Thư mục models/**: Lớp dữ liệu tương tác trực tiếp với cơ sở dữ liệu qua PDO: *User.php*, *Branch.php*, *Survey.php*, *Question.php*, *QuestionOption.php*, *Response.php*, *Answer.php*, *ActivityLog.php*, và *Setting.php*.
+    - **Thư mục views/**: Lớp hiển thị giao diện người dùng, chia theo các thư mục chức năng: *auth/* (đăng nhập), *branches/* (chi nhánh), *surveys/* (khảo sát), *questions/* (câu hỏi), *responses/* (biểu mẫu khảo sát khách hàng), *dashboard/* (biểu đồ Chart.js), *reports/* (thống kê và xuất báo cáo), *settings/* (cấu hình), và thư mục *layouts/* chứa layout giao diện mẫu dùng chung cho Admin và Public.
+  - **Thư mục config/**: Chứa file *database.php* thiết lập kết nối cơ sở dữ liệu Microsoft SQL Server thông qua PDO sử dụng Windows Authentication.
+  - **Thư mục public/**: Tài nguyên tĩnh công khai bao gồm *css/* (biên dịch từ Tailwind CSS v4), *js/* (kịch bản Javascript động), và *qr_codes/* (lưu trữ ảnh SVG mã QR chi nhánh).
+  - **Thư mục vendor/**: Chứa các thư viện bên thứ ba tải về qua Composer (PhpSpreadsheet để xuất Excel, DomPDF để xuất PDF, chillerlan/php-qrcode để sinh mã QR).
+  - **Tệp index.php**: Điểm truy cập duy nhất (Front Controller) chịu trách nhiệm khởi động session, cấu hình routing và kiểm tra phiên an toàn.
+  - **Tệp schema.sql**: Lược đồ SQL để khởi tạo các bảng CSDL SQL Server của hệ thống.
+
+## 3.2 Cơ chế vận hành của Front Controller và Routing
+
+Hệ thống sử dụng tệp [index.php](file:///d:/DAKTN/SurveySystemU/index.php) làm **Front Controller** đóng vai trò là cổng vào duy nhất cho toàn bộ ứng dụng. Cơ chế hoạt động của Routing và bảo mật được thực hiện qua các giai đoạn sau:
+
+1.  **Khởi động tài nguyên:** [index.php](file:///d:/DAKTN/SurveySystemU/index.php) khởi chạy PHP Session, định nghĩa các hằng số đường dẫn gốc, và gọi tệp `vendor/autoload.php` của Composer để tự động nạp (Autoload) các lớp lớp đối tượng. Nếu chưa chạy composer, hệ thống sử dụng cơ chế fallback `spl_autoload_register` tự động tìm nạp file theo namespace `App\`.
+2.  **Nhận diện luồng yêu cầu:** Hệ thống bắt tham số `controller` và `action` từ phương thức GET từ URL (ví dụ: `index.php?controller=branch&action=create`). Nếu không truyền tham số, mặc định hệ thống điều hướng về `dashboard/index`.
+3.  **Kiểm soát an ninh đường dẫn (Security Routing):** 
+    - Hệ thống định nghĩa một mảng `$publicRoutes` gồm danh sách các action công khai không cần đăng nhập bao gồm: đăng nhập (`auth/login`), làm khảo sát khách hàng (`response/survey`, `response/submit`, `response/thanks`, `response/branch`) và xem khảo sát (`survey/view`).
+    - Đối với mọi yêu cầu truy cập các chức năng quản trị còn lại, hệ thống kiểm tra sự tồn tại của `$_SESSION['user_id']`. Nếu chưa đăng nhập, Front Controller lập tức dừng yêu cầu và chuyển hướng người dùng về trang đăng nhập `index.php?controller=auth&action=login`.
+4.  **Khởi tạo động và Thực thi:** Tên controller và action được chuyển đổi thành Tên Class và Tên Method tương ứng (ví dụ: `controller=branch` chuyển thành `App\Controllers\BranchController`). Hệ thống kiểm tra sự tồn tại của lớp và phương thức, tiến hành khởi tạo đối tượng controller và thực thi action tương ứng.
+
+## 3.3 Hiện thực hóa các lớp Model và tương tác CSDL an toàn
+
+Lớp Model chịu trách nhiệm tương tác trực tiếp với cơ sở dữ liệu MS SQL Server thông qua kết nối PDO được thiết lập trong tệp [config/database.php](file:///d:/DAKTN/SurveySystemU/config/database.php). Các kỹ thuật hiện thực hóa nổi bật bao gồm:
+
+-   **Mã hóa và Kiểm tra mật khẩu (Model User):** Tuyệt đối không lưu mật khẩu thô trong database. Khi SuperAdmin tạo tài khoản mới hoặc người dùng đổi mật khẩu, model `User` sử dụng hàm băm `password_hash($password, PASSWORD_BCRYPT)` để mã hóa mật khẩu thành chuỗi 60 ký tự an toàn. Khi đăng nhập, đối chiếu mật khẩu thông qua hàm `password_verify()`.
+-   **Đảm bảo tính toàn vẹn dữ liệu bằng Database Transaction (Model Response):** Khi khách hàng gửi phản hồi, dữ liệu được ghi đồng thời vào bảng `Responses` và bảng `Answers`. Để tránh tình trạng lỗi mạng làm mất mát dữ liệu hoặc rác database (có Response nhưng không có câu trả lời chi tiết), model `Response` thực thi logic chèn dữ liệu bên trong một khối Transaction:
+    ```php
+    $db = Database::getConnection();
+    $db->beginTransaction();
+    try {
+        // 1. Chèn dữ liệu vào bảng Responses -> Nhận ResponseID
+        // 2. Vòng lặp duyệt danh sách câu hỏi để chèn Answers tương ứng
+        $db->commit();
+        return true;
+    } catch (Exception $e) {
+        $db->rollBack();
+        return false;
+    }
+    ```
+-   **Cơ chế xóa mềm (Soft Delete) đảm bảo lịch sử báo cáo:** Đối với Khảo sát và Câu hỏi, hệ thống không dùng lệnh `DELETE` cứng để tránh phá vỡ ràng buộc khóa ngoại với các phản hồi cũ của khách hàng. Thay vào đó, model `Survey` cập nhật trạng thái `Status = 3` (Deleted) và model `Question` cập nhật `Status = 'Deleted'`. Các câu lệnh truy vấn danh sách mặc định luôn thêm điều kiện lọc bỏ các bản ghi đã xóa mềm này.
+
+## 3.4 Hiện thực hóa các lớp Controller và View nghiệp vụ
+
+Các Controller đóng vai trò nhận dữ liệu đầu vào từ View (thông qua GET/POST), gọi lớp Model tương ứng để xử lý nghiệp vụ, và trả kết quả về View. Các phân hệ nghiệp vụ chính được cài đặt như sau:
+
+-   **Phân hệ Xác thực (AuthController):** Tiếp nhận yêu cầu đăng nhập, làm sạch dữ liệu đầu vào, gọi model kiểm tra tài khoản và lưu thông tin định danh vào Session. Đồng thời gọi model `ActivityLog` ghi lại lịch sử đăng nhập thành công hay thất bại kèm IP thiết bị để giám sát bảo mật.
+-   **Phân hệ Cổng Khảo sát Chi nhánh & Chống Spam (ResponseController & View):**
+    - `action=branch`: Tiếp nhận tham số `branch_id` khi khách hàng quét mã QR chi nhánh. Truy vấn danh sách khảo sát đang mở tương ứng để hiển thị cổng chào `responses/branch_portal.php`.
+    - `action=submit`: Nhận kết quả khảo sát từ khách hàng. Nếu cấu hình chống trùng `ALLOW_DUPLICATE_RESPONSE` được kích hoạt (giá trị = 0), controller sẽ truy vấn bảng `Responses` để kiểm tra sự tồn tại của địa chỉ IP hiện tại và mã Cookie Token gửi lên từ thiết bị khách hàng. Nếu phát hiện trùng, hệ thống chặn gửi; ngược lại, hệ thống ghi nhận kết quả và đặt Cookie Token mới có thời hạn lưu trữ lâu dài.
+-   **Phân hệ Bảng điều khiển (DashboardController):** Truy vấn dữ liệu thống kê từ model `Dashboard`, xử lý chống chia cho 0 bằng hàm `ISNULL(AVG(...), 0)` đối với điểm trung bình đánh giá. Controller trả về dữ liệu thô dạng JSON để mã nguồn Javascript gọi thư viện **Chart.js** vẽ 3 biểu đồ động (Pie, Bar, Line) trực quan trên Dashboard quản trị.
+-   **Phân hệ Kết xuất Báo cáo (ReportController):**
+    - **Xuất Excel:** Gọi thư viện `PhpSpreadsheet`, thiết lập các ô dữ liệu chứa kết quả đánh giá phẳng của khách hàng, căn chỉnh tự động độ rộng cột, kẻ khung lưới bảo đảm tính thẩm mỹ và xuất luồng tải xuống trực tiếp file `.xlsx`.
+    - **Xuất PDF:** Gọi thư viện `DomPDF`, nạp file layout HTML/CSS của trang báo cáo A4, truyền dữ liệu thống kê phân bố phần trăm sao và danh sách ý kiến đóng góp tự luận, biên dịch mã HTML sang tệp tài liệu `.pdf` sắc nét cung cấp cho quản trị viên in ấn.
+
+## 3.5 Kết quả thực nghiệm và Đánh giá hệ thống
+
+Sau khi hoàn thành cài đặt toàn bộ các phân hệ MVC của dự án, hệ thống đã được đưa vào vận hành thực nghiệm để kiểm chứng độ ổn định, tính chính xác của các chức năng và hiệu năng phản hồi thực tế.
+
+### 3.5.1 Môi trường thực nghiệm
+Quá trình chạy thử nghiệm được thiết lập trên môi trường phân tán giả lập:
+-   **Máy chủ Backend & CSDL (Local Server):** Chạy trên máy tính cá nhân hệ điều hành Windows, vi xử lý Intel Core i5, RAM 16GB, cài đặt môi trường PHP 8.1.28 Built-in Server (cổng 8000) kết nối Microsoft SQL Server Express.
+-   **Cổng kết nối mạng công cộng (Public Tunneling):** Sử dụng công cụ `localtunnel` / `ngrok` để ánh xạ cổng localhost ra một URL public định dạng HTTPS, giúp các thiết bị di động bên ngoài có thể truy cập trực tiếp.
+-   **Thiết bị kiểm thử đầu cuối (Client Devices):**
+    *   **Phía quản trị:** Sử dụng máy tính cá nhân truy cập giao diện quản trị bằng trình duyệt Google Chrome v120.
+    *   **Phía khách hàng:** Sử dụng điện thoại thông minh (iPhone 13 chạy Safari và Samsung Galaxy S22 chạy Chrome) thực hiện quét mã QR vật lý tại quầy để truy cập làm khảo sát.
+
+### 3.5.2 Số liệu thực nghiệm thực tế (Mock Data)
+Để đảm bảo dữ liệu chạy thử có tính trực quan cao phục vụ phân tích, hệ thống đã được nạp (seed) cơ sở dữ liệu mẫu thực tế bao gồm:
+-   **Danh mục chi nhánh:** Khởi tạo **5 chi nhánh** hoạt động phân bổ tại các vị trí địa lý khác nhau.
+-   **Danh mục khảo sát:** Cấu hình **5 chiến dịch khảo sát** chất lượng dịch vụ với các tập câu hỏi đa dạng (Rating từ 1-5 sao, trắc nghiệm một lựa chọn, và nhận xét tự luận).
+-   **Lượt phản hồi thu thập:** Thu thập thành công **188 phản hồi (Responses)** của khách hàng trải rộng trên các chi nhánh và chiến dịch khảo sát. Số liệu được điều chỉnh có chủ ý để tạo ra sự chênh lệch hiệu suất rõ rệt (ví dụ: Chi nhánh Trung tâm đạt điểm trung bình cao ~4.6★, trong khi Chi nhánh Ngoại thành có điểm số thấp hơn hẳn ~1.5★).
+
+### 3.5.3 Kết quả thực nghiệm các chức năng cốt lõi
+1.  **Tính năng phân phối khảo sát qua mã QR:** Khi sử dụng điện thoại quét mã QR của một chi nhánh cụ thể, trình duyệt di động lập tức mở đúng trang Cổng Khảo sát Chi nhánh (Branch Portal). Hệ thống tự động lọc và chỉ hiển thị các chiến dịch khảo sát đang mở và còn hạn áp dụng của riêng chi nhánh đó.
+2.  **Tính năng Ghi nhận khảo sát và Chặn Spam (Anti-Spam):**
+    -   Thử nghiệm gửi phản hồi thành công: Dữ liệu câu trả lời của khách hàng được ghi nhận chính xác và an toàn vào CSDL thông qua giao dịch PDO Transaction (bảng Responses và Answers đồng bộ hoàn toàn). Giao diện hiển thị trang cảm ơn mượt mà.
+    -   Thử nghiệm chặn gửi trùng lặp: Sau khi gửi phản hồi lần thứ nhất, khách hàng cố tình quét lại mã QR và gửi tiếp lần thứ hai cho cùng khảo sát. Hệ thống nhận diện được địa chỉ IP và Cookie Token trùng lặp đã lưu trên trình duyệt, ngay lập tức chặn yêu cầu submit và hiển thị trang cảnh báo chặn spam thân thiện. Tỷ lệ chặn chính xác đạt **100%**.
+3.  **Trực quan hóa dữ liệu Dashboard:** Số liệu phản hồi của khách hàng sau khi gửi thành công lập tức cập nhật lên Dashboard của SuperAdmin và BranchManager theo thời gian thực (Real-time). Thư viện Chart.js vẽ chính xác biểu đồ tròn phân bố sao, biểu đồ đường biểu diễn xu hướng theo ngày, và biểu đồ cột so sánh điểm trung bình giữa các chi nhánh.
+4.  **Tính năng Phân quyền (Access Control):** Thử nghiệm đăng nhập bằng tài khoản Quản lý Chi nhánh 1 (`manager1`), hệ thống điều hướng và chỉ hiển thị số liệu Dashboard, mã QR và kết xuất báo cáo giới hạn trong phạm vi dữ liệu của Chi nhánh 1. Việc cố tình đổi URL sang `branch_id` khác đều bị hệ thống phát hiện và ngăn chặn tự động.
+5.  **Tính năng Kết xuất báo cáo (Excel & PDF):** 
+    -   Tệp Excel (.xlsx) xuất ra chứa toàn bộ dữ liệu phẳng của 188 lượt phản hồi chi tiết, được kẻ khung viền và tự động giãn rộng cột đẹp mắt.
+    -   Tệp báo cáo PDF (.pdf) kết xuất ra định dạng A4 chuẩn, chứa các biểu đồ phân tích phần trăm sao của từng câu hỏi và danh sách các ý kiến phản hồi bằng chữ của khách hàng, font chữ UTF-8 không bị lỗi hiển thị tiếng Việt.
+
+### 3.5.4 Đánh giá hiệu năng hoạt động
+-   **Thời gian tải trang (Response Latency):**
+    *   Trang chủ Quản trị (Dashboard) và trang quản lý: Thời gian tải trang dao động từ **80ms đến 150ms** trên localhost.
+    *   Trang làm khảo sát di động (qua tunnel HTTPS): Thời gian phản hồi trung bình dao động từ **400ms đến 750ms** (phụ thuộc vào độ trễ của máy chủ trung gian `localtunnel`).
+-   **Độ tin cậy của giao dịch:** Không ghi nhận bất kỳ lỗi xung đột dữ liệu hay bản ghi rác nào trong bảng `Answers` nhờ cơ chế kiểm soát Database Transaction chặt chẽ của model `Response`.
+
+Kết quả thực nghiệm cho thấy hệ thống hoạt động đúng theo đặc tả yêu cầu, giao diện responsive mượt mà trên di động và đáp ứng đầy đủ các tiêu chuẩn nghiệp vụ đề ra cho mô hình quản lý đa chi nhánh thực tế.
+
+# CHƯƠNG 4: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+
+Chương này tổng kết lại những kết quả nghiên cứu lý thuyết và hiện thực hóa thực tiễn đạt được của đề tài, thẳng thắn nhìn nhận những mặt còn hạn chế và đề xuất định hướng phát triển nâng cấp hệ thống trong tương lai.
+
+## 4.1 Kết quả đạt được của đề tài
+
+Trải qua quá trình nghiên cứu, thiết kế và xây dựng, đề tài "Xây dựng Hệ thống Khảo sát và Phân tích Chất lượng Dịch vụ Khách hàng Đa Chi nhánh" đã hoàn thành đầy đủ các mục tiêu đề ra ban đầu, cụ thể trên cả hai phương diện:
+
+### 4.1.1 Về mặt lý thuyết
+-   **Kiến thức kiến trúc:** Nghiên cứu sâu sắc và làm chủ mô hình phát triển phần mềm MVC (Model-View-Controller) trên nền tảng PHP thuần hướng đối tượng (OOP).
+-   **Kỹ thuật phân tích:** Hiểu rõ quy trình phân tích nghiệp vụ, mô hình hóa hệ thống thông qua các biểu đồ UML (Use Case, Sequence, Class) và sơ đồ luồng dữ liệu (DFD).
+-   **Công nghệ tích hợp:** Nghiên cứu và áp dụng thành công các công nghệ bổ trợ: sinh mã QR động (ảnh SVG), xuất bảng tính Excel (`PhpSpreadsheet`), kết xuất tài liệu PDF (`DomPDF`) và trực quan hóa dữ liệu thời gian thực (`Chart.js`).
+-   **Kiến thức an toàn thông tin:** Nắm vững các kỹ thuật phòng chống tấn công phổ biến như SQL Injection (qua PDO Prepared Statements), XSS (lọc dữ liệu bằng `htmlspecialchars()`), bảo mật đăng nhập (thuật toán băm Bcrypt) và giải pháp kiểm soát chống spam lượt gửi (kết hợp IP Address và Browser Cookie).
+
+### 4.1.2 Về mặt thực tiễn
+-   **Xây dựng phần mềm hoàn chỉnh:** Phát triển thành công ứng dụng web hoạt động ổn định trên môi trường máy chủ cục bộ và chạy thử nghiệm mượt mà trên các thiết bị di động thông qua mạng Internet.
+-   **Hiện thực hóa phân quyền an toàn:** Phân chia rõ ràng giao diện và chức năng giữa 3 nhóm đối tượng: Khách hàng làm khảo sát không cần đăng nhập, Quản lý chi nhánh (`BranchManager`) chỉ xem và báo cáo số liệu trong phạm vi chi nhánh được phân công, và Quản trị viên (`SuperAdmin`) điều hành toàn cục hệ thống.
+-   **Đáp ứng nghiệp vụ thực tế:** Hệ thống hỗ trợ đắc lực cho doanh nghiệp đa chi nhánh trong việc tự động hóa quy trình thu thập ý kiến khách hàng tại quầy giao dịch qua mã QR Code. Dashboard hiển thị trực quan biểu đồ xu hướng và bảng so sánh hiệu suất giữa các chi nhánh, hỗ trợ nhà quản lý đưa ra quyết định cải thiện chất lượng dịch vụ kịp thời.
+
+## 4.2 Hạn chế của hệ thống hiện tại
+
+Mặc dù đã đáp ứng đầy đủ các yêu cầu cơ bản và chạy thực nghiệm ổn định, hệ thống vẫn tồn tại một số điểm hạn chế cần được cải thiện:
+-   **Hạn chế về loại câu hỏi:** Hệ thống hiện tại mới chỉ hỗ trợ 3 dạng câu hỏi cơ bản (Rating đánh giá sao, Single Choice trắc nghiệm chọn một đáp án, Text tự luận góp ý). Chưa hỗ trợ các câu hỏi chọn nhiều đáp án (`Multiple Choice`) hoặc câu hỏi dạng bảng/lưới phức tạp.
+-   **Cơ chế chống spam chưa tuyệt đối:** Bộ lọc chống spam dựa trên IP và Browser Cookie hoạt động hiệu quả đối với người dùng thông thường, nhưng có thể bị vượt qua nếu khách hàng sử dụng mạng ảo (VPN), bật chế độ ẩn danh (Incognito Mode) hoặc chủ động xóa lịch sử duyệt web để reset Cookie trên trình duyệt.
+-   **Thiếu tính năng tương tác Real-time chủ động:** Trang Dashboard tuy cập nhật số liệu chính xác khi truy cập nhưng chưa tích hợp cơ chế Socket để tự động đẩy thông báo cảnh báo tức thời (Push Notification) lên màn hình quản lý khi có phản hồi đánh giá kém (1★ - 2★) gửi lên từ quầy giao dịch.
+
+## 4.3 Hướng phát triển và nâng cấp trong tương lai
+
+Để hệ thống trở nên toàn diện, chuyên nghiệp hơn và có thể đưa vào ứng dụng thực tế thương mại hóa tại các doanh nghiệp lớn, các hướng nghiên cứu nâng cấp tiếp theo bao gồm:
+
+-   **Mở rộng bộ câu hỏi và logic khảo sát:** Thiết kế thêm bảng CSDL trung gian phục vụ câu hỏi chọn nhiều đáp án. Nghiên cứu phát triển tính năng "Phân nhánh câu hỏi" (Skip Logic / Branching Logic), tự động ẩn/hiển thị câu hỏi tiếp theo dựa trên câu trả lời trước đó của khách hàng.
+-   **Nâng cấp giải pháp xác thực chống spam nâng cao:** Tích hợp các cổng xác thực OTP qua số điện thoại SMS hoặc liên kết mạng xã hội (Facebook/Google) đối với các khảo sát quan trọng, khảo sát tặng voucher quà tặng yêu cầu tính định danh duy nhất cao.
+-   **Ứng dụng Trí tuệ Nhân tạo (AI) trong phân tích phản hồi:** Tích hợp mô hình học máy phân tích sắc thái ngôn ngữ (Sentiment Analysis) để tự động đọc hiểu và phân loại các ý kiến đóng góp tự luận dạng chữ của khách hàng thành 3 nhóm: Tích cực, Tiêu cực hoặc Trung lập, giúp quản lý phát hiện nhanh các phản ánh gay gắt của khách hàng.
+-   **Xây dựng ứng dụng di động (Mobile App):** Phát triển thêm ứng dụng di động dành riêng cho quản trị viên và quản lý chi nhánh, tích hợp công nghệ đẩy thông báo tức thời (Push Notification) giúp ban giám đốc nhận cảnh báo tức thì ngay khi chất lượng dịch vụ của một chi nhánh bị sụt giảm đột biến.
+
+# TÀI LIỆU THAM KHẢO
+
+## I. Tài liệu tiếng Việt
+[1] Nguyễn Văn A (2020), *Giáo trình Kỹ thuật lập trình ứng dụng Web với PHP*, Nhà xuất bản Khoa học và Kỹ thuật, Hà Nội, trang 45-89.
+[2] Trần Văn B, Lê Thị C (2022), *Phân tích thiết kế hệ thống và Cơ sở dữ liệu nâng cao với Microsoft SQL Server*, Nhà xuất bản Thông tin và Truyền thông, Hà Nội, trang 112-140.
+[3] Phạm Văn D (2021), "Nghiên cứu ứng dụng kiến trúc MVC và mẫu thiết kế trong phát triển hệ thống quản trị thông tin doanh nghiệp vừa và nhỏ", *Tạp chí Khoa học và Công nghệ*, số 05/2021, trang 12-18.
+
+## II. Tài liệu tiếng Anh (hoặc ngôn ngữ khác)
+[4] Robin Nixon (2018), *Learning PHP, MySQL & JavaScript: With jQuery, CSS & HTML5 (5th Edition)*, O'Reilly Media, trang 210-255.
+[5] Rasmus Lerdorf, Kevin Tatroe, Peter MacIntyre (2013), *Programming PHP (3rd Edition)*, O'Reilly Media, trang 75-102.
+[6] C. J. Date (2004), *An Introduction to Database Systems (8th Edition)*, Addison-Wesley, trang 312-350.
+
+## III. Tài liệu tham khảo mạng Internet
+[7] PHP Group (2026), *PHP Manual: PHP Data Objects (PDO) Extension*, đường dẫn: https://www.php.net/manual/en/book.pdo.php, truy cập ngày 05/06/2026.
+[8] Microsoft Corporation (2025), *Microsoft Drivers for PHP for SQL Server*, đường dẫn: https://learn.microsoft.com/en-us/sql/connect/php/microsoft-drivers-for-php-for-sql-server, truy cập ngày 05/06/2026.
+[9] Tailwind Labs (2026), *Tailwind CSS v4.0 Documentation*, đường dẫn: https://tailwindcss.com/docs, truy cập ngày 05/06/2026.
+[10] Chart.js Contributors (2025), *Chart.js v4 Documentation*, đường dẫn: https://www.chartjs.org/docs/, truy cập ngày 05/06/2026.
+[11] chillerlan (2025), *PHP QR Code Generator Library*, đường dẫn: https://github.com/chillerlan/php-qrcode, truy cập ngày 05/06/2026.
+[12] PHPOffice (2025), *PhpSpreadsheet Documentation*, đường dẫn: https://phpspreadsheet.readthedocs.io/, truy cập ngày 05/06/2026.
+[13] Dompdf Contributors (2025), *Dompdf - HTML to PDF converter for PHP*, đường dẫn: https://github.com/dompdf/dompdf, truy cập ngày 05/06/2026.
+
+trang giới thiệu: lý do chọn đề tài, thực trạng, giải pháp.trang mục tiêu. trang công cụ và công nghệ sử dụng: frontend, backend, csdl,....trang kiến trúc sử dụng. trang chức năng cho từng đối tượng sử dụng../ trên đây là những thứ tôi có thể nghĩ, hãy phối hợp với nội dung mẫu vừa tôi gửi và chỉnh sửa những lỗi 

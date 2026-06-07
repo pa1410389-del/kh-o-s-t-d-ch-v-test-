@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Quản trị Điều phối CommUnity</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#adc6ff",
+                    "tertiary-container": "#003d88",
+                    "on-tertiary": "#ffffff",
+                    "primary": "#00236f",
+                    "surface-variant": "#dce2f3",
+                    "surface-bright": "#f9f9ff",
+                    "inverse-surface": "#2a313d",
+                    "outline": "#757682",
+                    "outline-variant": "#c5c5d3",
+                    "surface-container-highest": "#dce2f3",
+                    "inverse-on-surface": "#ebf1ff",
+                    "on-error": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed-variant": "#264191",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#444651",
+                    "primary-fixed": "#dce1ff",
+                    "secondary-container": "#dee0e2",
+                    "surface-container-high": "#e2e8f8",
+                    "on-secondary-fixed-variant": "#444749",
+                    "secondary-fixed": "#e1e2e4",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-fixed": "#00164e",
+                    "primary-container": "#1e3a8a",
+                    "on-tertiary-fixed": "#001a42",
+                    "on-tertiary-container": "#82abff",
+                    "on-surface": "#151c27",
+                    "surface-dim": "#d3daea",
+                    "surface-tint": "#4059aa",
+                    "tertiary-fixed": "#d8e2ff",
+                    "on-background": "#151c27",
+                    "secondary-fixed-dim": "#c5c6c8",
+                    "primary-fixed-dim": "#b6c4ff",
+                    "on-primary-container": "#90a8ff",
+                    "on-secondary-fixed": "#191c1e",
+                    "surface-container": "#e7eefe",
+                    "on-error-container": "#93000a",
+                    "background": "#f9f9ff",
+                    "tertiary": "#00285e",
+                    "error-container": "#ffdad6",
+                    "on-secondary-container": "#606365",
+                    "surface": "#f9f9ff",
+                    "on-primary": "#ffffff",
+                    "surface-container-low": "#f0f3ff",
+                    "secondary": "#5c5f60",
+                    "on-tertiary-fixed-variant": "#004395",
+                    "inverse-primary": "#b6c4ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "xs": "4px",
+                    "xl": "32px",
+                    "base": "4px",
+                    "sidebar-width": "260px",
+                    "sm": "8px",
+                    "container-max": "1440px",
+                    "lg": "24px",
+                    "md": "16px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "30px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                    "headline-lg": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9ff; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .sidebar-active { background-color: #1e3a8a; color: #ffffff; border-radius: 0.5rem; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(229, 231, 235, 0.5); }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-full w-[260px] flex flex-col p-md z-40 bg-primary dark:bg-on-primary-fixed">
+<div class="mb-xl px-sm">
+<div class="flex items-center gap-md mb-xs">
+<div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="shield_person">shield_person</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md text-white font-bold">Cổng Quản trị</h1>
+<p class="text-white/60 font-label-md text-label-md">Quản lý Tuyển dụng</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-xs">
+<a class="flex items-center gap-md px-md py-sm text-white/60 hover:text-white hover:bg-primary-container/20 transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+            Bảng điều khiển
+        </a>
+<a class="flex items-center gap-md px-md py-sm bg-primary-container text-on-primary-container rounded-lg font-label-md text-label-md transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="poll" style="font-variation-settings: 'FILL' 1;">poll</span>
+            Khảo sát của tôi
+        </a>
+<a class="flex items-center gap-md px-md py-sm text-white/60 hover:text-white hover:bg-primary-container/20 transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="video_chat">video_chat</span>
+            Phỏng vấn của tôi
+        </a>
+<a class="flex items-center gap-md px-md py-sm text-white/60 hover:text-white hover:bg-primary-container/20 transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="leaderboard">leaderboard</span>
+            Thống kê
+        </a>
+<a class="flex items-center gap-md px-md py-sm text-white/60 hover:text-white hover:bg-primary-container/20 transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+            Cộng đồng
+        </a>
+</nav>
+<div class="mt-auto space-y-xs pt-md border-t border-white/10">
+<button class="w-full mb-md flex items-center justify-center gap-sm bg-white text-primary font-label-md text-label-md py-sm rounded-lg hover:bg-surface-container-high transition-colors active:opacity-80">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+            Tạo khảo sát mới
+        </button>
+<a class="flex items-center gap-md px-md py-sm text-white/60 hover:text-white hover:bg-primary-container/20 transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+            Trung tâm hỗ trợ
+        </a>
+<a class="flex items-center gap-md px-md py-sm text-white/60 hover:text-white hover:bg-primary-container/20 transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+            Đăng xuất
+        </a>
+</div>
+</aside>
+<!-- TopNavBar (Shared Component) -->
+<header class="sticky top-0 z-50 h-16 flex justify-between items-center px-lg ml-[260px] bg-surface dark:bg-surface-dim border-b border-outline-variant shadow-sm">
+<div class="flex items-center gap-lg">
+<h2 class="font-headline-md text-headline-md text-primary font-bold">CommUnity</h2>
+<div class="hidden md:flex items-center gap-md ml-xl">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-body-md text-body-md" href="#">Hàng đợi điều phối</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high transition-colors px-sm py-1 rounded font-body-md text-body-md" href="#">Đã giải quyết</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high transition-colors px-sm py-1 rounded font-body-md text-body-md" href="#">Báo cáo</a>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative flex items-center bg-surface-container-low px-md py-xs rounded-full border border-outline-variant">
+<span class="material-symbols-outlined text-outline" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md py-1" placeholder="Tìm kiếm nhiệm vụ..." type="text"/>
+</div>
+<button class="p-sm rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-sm rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant">
+<img alt="User profile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuSKA503cuI3Pv-nUOGL0Kd82mnD-jYOvwL8Sn-ylhZgcy6TQdTMYeiXqkdn9d0Osx3OGDoAyIlfA2QWSMmsqi-TCz1JklrdkdaIU3jr3arWq6hamM72onG4RNzVkAAI41Oi3RWvxAD0FsViimFgkaRAc0lPtr880zAiJIBFQKQJbB1bpA1O18UDBEAraN2M4GCxCVzIKV94TchgV4g1jhbp1zqaNKadKyvc8wdpdnU06KXYhpKK5j7UqnmfRkH2qxqVe384VHPYc"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-[260px] p-lg">
+<div class="max-w-[1440px] mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-end gap-md mb-xl">
+<div>
+<nav class="flex items-center gap-xs text-on-surface-variant font-label-sm text-label-sm mb-xs">
+<span>Quản trị</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="chevron_right">chevron_right</span>
+<span class="text-primary">Hàng đợi điều phối</span>
+</nav>
+<h1 class="font-display-lg text-display-lg text-primary">Phê duyệt đang chờ</h1>
+<p class="text-on-surface-variant font-body-lg text-body-lg">Xem xét và quản lý các khảo sát và phỏng vấn đã gửi để đảm bảo tuân thủ.</p>
+</div>
+<div class="flex gap-md">
+<div class="bg-surface-container border border-outline-variant rounded-lg px-md py-sm flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="timer">timer</span>
+<div>
+<p class="text-on-surface-variant font-label-sm text-label-sm">Thời gian xử lý trung bình</p>
+<p class="text-primary font-headline-md text-headline-md font-bold">14.2m</p>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant rounded-lg px-md py-sm flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="task_alt">task_alt</span>
+<div>
+<p class="text-on-surface-variant font-label-sm text-label-sm">Số lượng trong hàng đợi</p>
+<p class="text-primary font-headline-md text-headline-md font-bold">28 Mục</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Dashboard Grid -->
+<div class="grid grid-cols-12 gap-lg">
+<!-- Moderation Queue (Primary Content) -->
+<div class="col-span-12 lg:col-span-8 space-y-md">
+<!-- Moderation Item 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
+<div class="p-md flex items-start gap-lg">
+<div class="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-surface-container">
+<img alt="Item Thumbnail" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8Z_iX59mbEWghCBEVdxHtx98JTIcVLqf22tXfl29PH8pGwMkP6P-j4yT2GXSn1t_Dnxnit9E9-TWawwCnhth5BgVP2searQjHqOGm7n1DCLwUZUK4PATFpBb8rYN6171YOYRicdpm1kLaPQTQNQsEzRzCB8ABKfZOmHG4yINP8vXk5bj8Xb97W9UW0k09Y3lJRig8_v2qo7YCU3z_CbeGda2P-3lkeKhwEcWQIYZfQmGg1Xmj4ORhRPuNAwiKCdM2mEPgLD4a44s"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-sm mb-xs">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-sm py-0.5 rounded-full">Khảo sát</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">ID: SV-4492</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-1">Khảo sát Khả năng tiếp cận &amp; Di chuyển Đô thị 2024</h3>
+<p class="text-on-surface-variant font-body-md text-body-md line-clamp-2 mb-md">
+                                        Một nghiên cứu toàn diện tập trung vào khả năng tiếp cận phương tiện giao thông công cộng cho cư dân trong khu vực đô thị.
+                                    </p>
+</div>
+<div class="text-right">
+<p class="text-on-surface-variant font-label-sm text-label-sm">Gửi bởi</p>
+<p class="text-primary font-label-md text-label-md">Alex Rivera</p>
+<p class="text-on-surface-variant font-label-sm text-label-sm mt-xs">2 giờ trước</p>
+</div>
+</div>
+<div class="flex items-center gap-md pt-md border-t border-outline-variant">
+<div class="flex items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]" data-icon="help">help</span>
+<span class="font-label-md text-label-md">15 Câu hỏi</span>
+</div>
+<div class="flex items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+<span class="font-label-md text-label-md">10 phút ước tính</span>
+</div>
+<div class="ml-auto flex gap-sm">
+<button class="px-md py-sm border border-error text-error hover:bg-error/5 transition-colors font-label-md text-label-md rounded-lg flex items-center gap-sm active:scale-95 transition-transform" onclick="openRejectModal('SV-4492')">
+<span class="material-symbols-outlined text-[18px]" data-icon="close">close</span>
+                                        Từ chối
+                                    </button>
+<button class="px-lg py-sm bg-primary text-on-primary hover:opacity-90 transition-all font-label-md text-label-md rounded-lg flex items-center gap-sm active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+                                        Phê duyệt
+                                    </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Moderation Item 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
+<div class="p-md flex items-start gap-lg">
+<div class="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-surface-container">
+<img alt="Item Thumbnail" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqq7aoHSXRHwJKPTnkLjWwgDuTsEXLYYQqs_WnO37LVvKh651X9zKLVcFsH2xP-svLxqHit0WXjRzIGaHUNwvID_kRkrpyn31u1ZQcjzKJWWYDKmqms7NWjh5JgKDLObrHVVrWa25qFaPf3XPuEZzzwbbzqeI1i5kaaXqpN6CRVM1vzC3L7hrIi7Akq6buUkFKGzwf0Zk8ivUc47Z86cdLY1gMs3lh7iQrcGlFAaj6aRGqwdppDSlwZHglVhlSm83FStDNpOoaMqU"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-sm mb-xs">
+<span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-sm py-0.5 rounded-full">Phỏng vấn</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">ID: INT-1022</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-1">Tương lai của Không gian xanh: Nhóm tập trung Thanh niên</h3>
+<p class="text-on-surface-variant font-body-md text-body-md line-clamp-2 mb-md">
+                                        Nghiên cứu định tính tìm kiếm những người tham gia từ 18-25 tuổi để thảo luận về việc bảo tồn và mở rộng các công viên thành phố.
+                                    </p>
+</div>
+<div class="text-right">
+<p class="text-on-surface-variant font-label-sm text-label-sm">Gửi bởi</p>
+<p class="text-primary font-label-md text-label-md">Global Planning Org</p>
+<p class="text-on-surface-variant font-label-sm text-label-sm mt-xs">5 giờ trước</p>
+</div>
+</div>
+<div class="flex items-center gap-md pt-md border-t border-outline-variant">
+<div class="flex items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]" data-icon="person_search">person_search</span>
+<span class="font-label-md text-label-md">8 Suất</span>
+</div>
+<div class="flex items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]" data-icon="videocam">videocam</span>
+<span class="font-label-md text-label-md">Từ xa</span>
+</div>
+<div class="ml-auto flex gap-sm">
+<button class="px-md py-sm border border-error text-error hover:bg-error/5 transition-colors font-label-md text-label-md rounded-lg flex items-center gap-sm active:scale-95 transition-transform" onclick="openRejectModal('INT-1022')">
+<span class="material-symbols-outlined text-[18px]" data-icon="close">close</span>
+                                        Từ chối
+                                    </button>
+<button class="px-lg py-sm bg-primary text-on-primary hover:opacity-90 transition-all font-label-md text-label-md rounded-lg flex items-center gap-sm active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+                                        Phê duyệt
+                                    </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="py-xl text-center border-2 border-dashed border-outline-variant rounded-xl">
+<span class="material-symbols-outlined text-outline-variant text-[48px] mb-md" data-icon="playlist_add_check">playlist_add_check</span>
+<p class="text-on-surface-variant font-body-lg text-body-lg">Đã hết các mục ưu tiên hiện tại.</p>
+<button class="mt-md text-primary font-label-md text-label-md hover:underline">Tải thêm các mục đang chờ</button>
+</div>
+</div>
+<!-- Activity Log & Stats -->
+<div class="col-span-12 lg:col-span-4 space-y-lg">
+<!-- Activity Log Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+<div class="p-md border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+<h4 class="text-primary font-headline-md text-headline-md font-bold">Hoạt động hệ thống</h4>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="history">history</span>
+</div>
+<div class="p-md space-y-md">
+<div class="flex gap-md">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="person">person</span>
+</div>
+<div class="absolute top-8 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-outline-variant"></div>
+</div>
+<div class="pb-xl">
+<p class="text-body-md font-body-md text-on-surface"><span class="font-bold">Sarah Chen</span> đã phê duyệt khảo sát <span class="text-primary font-bold">#SV-4481</span></p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">12 phút trước</p>
+</div>
+</div>
+<div class="flex gap-md">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[18px]" data-icon="block">block</span>
+</div>
+<div class="absolute top-8 left-1/2 -translate-x-1/2 w-0.5 h-8 bg-outline-variant"></div>
+</div>
+<div class="pb-xl">
+<p class="text-body-md font-body-md text-on-surface"><span class="font-bold">Hệ thống</span> tự động gắn cờ <span class="text-error font-bold">#INT-0992</span></p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">45 phút trước</p>
+</div>
+</div>
+<div class="flex gap-md">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="edit">edit</span>
+</div>
+<div>
+<p class="text-body-md font-body-md text-on-surface"><span class="font-bold">Quản trị viên</span> đã cập nhật quy tắc điều phối toàn cầu</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">1 giờ trước</p>
+</div>
+</div>
+</div>
+<a class="block p-md text-center border-t border-outline-variant text-primary font-label-md text-label-md hover:bg-surface-container-low transition-colors" href="#">
+                        Xem nhật ký kiểm tra đầy đủ
+                    </a>
+</div>
+<!-- Moderation Performance Card -->
+<div class="bg-primary dark:bg-on-primary-fixed text-white rounded-xl p-lg shadow-lg relative overflow-hidden">
+<div class="relative z-10">
+<h4 class="font-headline-md text-headline-md font-bold mb-md">Hiệu suất của bạn</h4>
+<div class="flex items-end gap-md mb-lg">
+<span class="text-[48px] font-bold leading-none">92%</span>
+<span class="text-white/60 font-label-md text-label-md pb-xs">Độ chính xác phê duyệt</span>
+</div>
+<div class="space-y-sm">
+<div class="flex justify-between text-label-sm">
+<span>Mục tiêu</span>
+<span>85%</span>
+</div>
+<div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+<div class="h-full bg-white w-[92%]"></div>
+</div>
+</div>
+</div>
+<div class="absolute top-0 right-0 w-32 h-32 opacity-10">
+<span class="material-symbols-outlined text-[128px]" data-icon="trending_up">trending_up</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Reject Reason Modal -->
+<div class="fixed inset-0 z-[60] hidden flex items-center justify-center p-md" id="rejectModal">
+<div class="absolute inset-0 bg-on-surface/40 backdrop-blur-sm" onclick="closeRejectModal()"></div>
+<div class="relative bg-surface-container-lowest w-full max-w-md rounded-xl shadow-2xl border border-outline-variant animate-in fade-in zoom-in duration-200">
+<div class="p-lg border-b border-outline-variant">
+<div class="flex items-center gap-md text-error mb-xs">
+<span class="material-symbols-outlined" data-icon="report">report</span>
+<h3 class="font-headline-md text-headline-md font-bold">Từ chối nội dung</h3>
+</div>
+<p class="text-on-surface-variant font-body-md text-body-md">Mã mục: <span class="font-bold text-primary" id="rejectItemId"></span></p>
+</div>
+<div class="p-lg space-y-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs">Lý do từ chối</label>
+<select class="w-full bg-surface-container-low border-outline-variant rounded-lg font-body-md text-body-md focus:ring-primary focus:border-primary">
+<option>Vi phạm Tiêu chuẩn Cộng đồng</option>
+<option>Thông tin chưa đầy đủ</option>
+<option>Nghi ngờ Thư rác/Lừa đảo</option>
+<option>Phân loại không chính xác</option>
+<option>Nội dung không liên quan</option>
+<option>Khác (Nêu rõ bên dưới)</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs">Phản hồi bổ sung</label>
+<textarea class="w-full bg-surface-container-low border-outline-variant rounded-lg font-body-md text-body-md focus:ring-primary focus:border-primary" placeholder="Nhập phản hồi chi tiết cho người dùng..." rows="4"></textarea>
+</div>
+</div>
+<div class="p-lg flex gap-md border-t border-outline-variant">
+<button class="flex-1 px-md py-sm bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md rounded-lg active:scale-95 transition-transform" onclick="closeRejectModal()">
+                Hủy
+            </button>
+<button class="flex-1 px-md py-sm bg-error text-on-error hover:opacity-90 transition-all font-label-md text-label-md rounded-lg active:scale-95 transition-transform" onclick="confirmRejection()">
+                Xác nhận Từ chối
+            </button>
+</div>
+</div>
+</div>
+<script>
+    function openRejectModal(id) {
+        document.getElementById('rejectItemId').innerText = id;
+        document.getElementById('rejectModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeRejectModal() {
+        document.getElementById('rejectModal').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    function confirmRejection() {
+        const modal = document.querySelector('#rejectModal > div:last-child');
+        modal.style.transition = 'transform 0.2s ease-in';
+        modal.style.transform = 'scale(0.95)';
+        modal.style.opacity = '0';
+        
+        setTimeout(() => {
+            closeRejectModal();
+            modal.style.transform = '';
+            modal.style.opacity = '';
+            console.log('Item Rejected');
+        }, 200);
+    }
+
+    document.querySelectorAll('.group').forEach(item => {
+        item.addEventListener('mouseenter', () => {
+            item.style.transform = 'translateY(-2px)';
+            item.style.transition = 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)';
+        });
+        item.addEventListener('mouseleave', () => {
+            item.style.transform = 'translateY(0)';
+        });
+    });
+</script>
+</body></html>

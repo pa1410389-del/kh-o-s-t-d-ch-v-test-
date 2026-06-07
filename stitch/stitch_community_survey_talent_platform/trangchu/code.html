@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CommUnity | Khám phá cơ hội</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#adc6ff",
+                        "tertiary-container": "#003d88",
+                        "on-tertiary": "#ffffff",
+                        "primary": "#00236f",
+                        "surface-variant": "#dce2f3",
+                        "surface-bright": "#f9f9ff",
+                        "inverse-surface": "#2a313d",
+                        "outline": "#757682",
+                        "outline-variant": "#c5c5d3",
+                        "surface-container-highest": "#dce2f3",
+                        "inverse-on-surface": "#ebf1ff",
+                        "on-error": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed-variant": "#264191",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#444651",
+                        "primary-fixed": "#dce1ff",
+                        "secondary-container": "#dee0e2",
+                        "surface-container-high": "#e2e8f8",
+                        "on-secondary-fixed-variant": "#444749",
+                        "secondary-fixed": "#e1e2e4",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#00164e",
+                        "primary-container": "#1e3a8a",
+                        "on-tertiary-fixed": "#001a42",
+                        "on-tertiary-container": "#82abff",
+                        "on-surface": "#151c27",
+                        "surface-dim": "#d3daea",
+                        "surface-tint": "#4059aa",
+                        "tertiary-fixed": "#d8e2ff",
+                        "on-background": "#151c27",
+                        "secondary-fixed-dim": "#c5c6c8",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "on-primary-container": "#90a8ff",
+                        "on-secondary-fixed": "#191c1e",
+                        "surface-container": "#e7eefe",
+                        "on-error-container": "#93000a",
+                        "background": "#f9f9ff",
+                        "tertiary": "#00285e",
+                        "error-container": "#ffdad6",
+                        "on-secondary-container": "#606365",
+                        "surface": "#f9f9ff",
+                        "on-primary": "#ffffff",
+                        "surface-container-low": "#f0f3ff",
+                        "secondary": "#5c5f60",
+                        "on-tertiary-fixed-variant": "#004395",
+                        "inverse-primary": "#b6c4ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "base": "4px",
+                        "sidebar-width": "260px",
+                        "sm": "8px",
+                        "container-max": "1440px",
+                        "lg": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "30px", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                        "headline-lg": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .active-filter {
+            background-color: #1e3a8a !important;
+            color: #ffffff !important;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #dce2f3;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md text-body-md overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-50 h-16 flex justify-between items-center px-lg w-full bg-surface border-b border-outline-variant shadow-sm">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md text-primary font-bold">CommUnity</span>
+<div class="hidden md:flex ml-xl items-center relative">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Tìm kiếm cơ hội..." type="text"/>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-lg">
+<a class="text-primary font-bold border-b-2 border-primary pb-1" href="#">Khám phá</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high transition-colors px-3 py-1 rounded-md" href="#">Cách hoạt động</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high transition-colors px-3 py-1 rounded-md" href="#">Cho nhà nghiên cứu</a>
+</nav>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-primary p-2 hover:bg-surface-container-high rounded-full transition-colors active:scale-95">notifications</button>
+<button class="material-symbols-outlined text-primary p-2 hover:bg-surface-container-high rounded-full transition-colors active:scale-95">settings</button>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-outline-variant cursor-pointer active:scale-95 transition-transform">
+<img alt="User profile" class="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv1MsCKWi3Jg-J9WhNKsQThtHQqn57ZhOpRCqDwXkxQqnYOMQLqPmmDIBBl_-OJr11ibNyoNc00yImwrGC3lOOLkHE5peHVv3qyH_Zxq8c4MKB9zQNDYGLbtKv410qTGOovXBCPo1OakGK_fMtaSanw4c99_5Bxwx2PbeR52hX8PJ7p4VMegHUW7zopuqHbT6dyuvnaoCZVT5g-seXzyF8jimvPBC9Gz8tuISiQ_vTljapxWdLkv46pWTBAcCeefq9K1Xt7R2vY-g"/>
+</div>
+</div>
+</header>
+<main class="max-w-[1440px] mx-auto px-lg py-xl">
+<!-- Hero Section -->
+<section class="mb-xl text-center md:text-left">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-lg mb-lg">
+<div class="max-w-2xl">
+<h1 class="font-display-lg text-display-lg text-primary mb-sm">Định hình tương lai của sự đổi mới.</h1>
+<p class="text-on-surface-variant font-body-lg text-body-lg">Tham gia các khảo sát và phỏng vấn nghiên cứu có tác động lớn từ các tổ chức hàng đầu thế giới. Tiếng nói của bạn rất quan trọng.</p>
+</div>
+<div class="flex flex-wrap gap-sm justify-center md:justify-end">
+<button class="px-md py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-all active:scale-95 shadow-sm">Đăng ký ngay</button>
+<button class="px-md py-2 border border-outline-variant text-primary rounded-lg font-label-md text-label-md hover:bg-surface-container transition-all active:scale-95">Đăng khảo sát</button>
+</div>
+</div>
+<!-- Category Filters -->
+<div class="flex flex-wrap gap-sm items-center py-4 border-t border-b border-outline-variant/30">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider mr-2">Lọc theo:</span>
+<button class="active-filter px-4 py-1.5 rounded-full font-label-md text-label-md transition-all">Tất cả dự án</button>
+<button class="bg-surface-container px-4 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined text-[18px] mr-1">devices</span>Công nghệ
+                </button>
+<button class="bg-surface-container px-4 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined text-[18px] mr-1">health_and_safety</span>Sức khỏe
+                </button>
+<button class="bg-surface-container px-4 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined text-[18px] mr-1">school</span>Giáo dục
+                </button>
+<button class="bg-surface-container px-4 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined text-[18px] mr-1">public</span>Xã hội
+                </button>
+</div>
+</section>
+<!-- Content Grid (3 cards per row) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+<!-- Card 1 -->
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg transition-all group flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A futuristic professional office environment with glowing computer screens and a team of diverse engineers working on high-tech software development. The scene is lit with cool blue and cyan light, reflecting a clean corporate SaaS aesthetic. The atmosphere is energetic, collaborative, and focused on technological advancement." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVhBV576oeVGkQ6wumhygAjY-ef2_2ax6FDx5dl5LlJIwS825lUir9nU_C4kn0d2JC2za3ilZwDSA6PUgVk54F3PbHChx2tVUBImBb_CpxhZSdpOEBsJPmtemVk7BXqNEEPY3JcvtuN_XSMBfdYx96_yQTQCuVE7jpllxq7IKnfvL1nqVucyYveuz1Q5eeJkJNPIvPSfsMamfUMkSoLy8uW3xhKR7qX8lCfMv4G96OWqQcdlX-Rp0Cuc7TpBakL7W5YOe_Dd5783k"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-label-sm font-label-sm flex items-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] mr-1">devices</span>Công nghệ
+                        </span>
+<span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-label-sm font-label-sm shadow-sm">Đang hoạt động</span>
+</div>
+<button class="absolute top-3 right-3 bg-white/90 p-2 rounded-full shadow-sm hover:bg-white text-primary transition-colors active:scale-90">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<div class="flex items-center gap-2 mb-3">
+<img alt="Creator Avatar" class="h-6 w-6 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD5x2GNOwW7W2EETZoCsoUGQEBqNUsL5Is5-kC2IDgtkxitXevl6p_M0ND2glelrgzT74wxiXBTyCIqXN0oRem1wbMOl7HgLeXsjC4GK9-2Msb5GVRiwAtkCl8NEvexWDSx5xV0N4gP5FYY4WYChkWwyIE1aCzrzvzTfOMgswg0vFFppSiRvYyQHKHmErTQyFeWdl3WrsgDX4KArWcit1OYou0bWdguZDaLlo8Kkxd9wo6wmTnbWDgYkNFawM_7DcIoU0PZHca8h4"/>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Global Nexus Corp</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2 line-clamp-1">Khảo sát quy trình làm việc hỗ trợ bởi AI</h3>
+<p class="text-on-surface-variant text-body-md line-clamp-2 mb-4">Chúng tôi đang nghiên cứu cách các mô hình ngôn ngữ lớn hiện đang được tích hợp vào quy trình kỹ thuật doanh nghiệp. Hãy chia sẻ trải nghiệm của bạn.</p>
+<div class="mt-auto flex items-center justify-between pt-4 border-t border-outline-variant/30">
+<div class="flex gap-4">
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">groups</span>
+<span class="text-label-sm">452</span>
+</div>
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">schedule</span>
+<span class="text-label-sm">Còn 3 ngày</span>
+</div>
+</div>
+<span class="text-primary font-bold text-label-md">$15.00</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg transition-all group flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A clean, medical laboratory setting where a researcher in a white lab coat is examining data on a modern tablet interface. The room is filled with soft natural light and subtle green plant accents, creating a calm and professional health-focused mood. The color palette consists of sterile whites, soft greys, and deep medical blues." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBscmHGHFxzYVLZPxOFsRMrS-9DKYgmbfrIjdlW8iscyZmz8JEtfE9Yk6D6UQ54as-AMv3RelEGn2ChebwMO_cptwi-i6Gq4XfLokAnJ2gvLyL2BEsoU5i2WYewTibWmDtBkA4YL6Nte61nETTjh1bke2y2KQhrk5rRkVRb1QT1WW-ZZXx6qYT5eh2KW6jkhTBF8X5MwtvSQGdUOrMO4Vs07DLC4rEHaq3RiaAovBspz7lCaA0gSjLHq4th4Luk_ToU9CRxXHsKCIY"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-label-sm font-label-sm flex items-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] mr-1">health_and_safety</span>Sức khỏe
+                        </span>
+<span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-label-sm font-label-sm shadow-sm">Sắp đóng</span>
+</div>
+<button class="absolute top-3 right-3 bg-white/90 p-2 rounded-full shadow-sm hover:bg-white text-on-surface-variant transition-colors active:scale-90">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<div class="flex items-center gap-2 mb-3">
+<img alt="Creator Avatar" class="h-6 w-6 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxM6z7iNZ1O1ClQlAUFGwt6kQGJhuQ-NX0RsW0E9Z-Ul5EQzCAubq4VcCqq_B6vDEp1w3y1cXxDnWNDXOJHjAcebDJUdlc_wtD0Y08KJwm5naWgq6tE9vG1IpgyJQzOPrmTQmAiDygWzB8vux7mg3XUHWjHFvO-GYASx0tJO8vVzJ7MmXDh_0TOKb1HAiLHtMNGFS7JrauaxhGX-Tib15YG3X4wopfx9-kk6mII5uvZKjj4WnndB_NNCGTlDI4uEj8bPxco9ZfDt8"/>
+<span class="text-label-sm font-label-sm text-on-surface-variant">BioMed Research Institute</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2 line-clamp-1">Nghiên cứu Sức khỏe Sau Đại dịch</h3>
+<p class="text-on-surface-variant text-body-md line-clamp-2 mb-4">Một cuộc phỏng vấn toàn diện kéo dài 15 phút về những thay đổi trong sức khỏe tinh thần và hoạt động thể chất kể từ năm 2021.</p>
+<div class="mt-auto flex items-center justify-between pt-4 border-t border-outline-variant/30">
+<div class="flex gap-4">
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">groups</span>
+<span class="text-label-sm">128</span>
+</div>
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">video_chat</span>
+<span class="text-label-sm">Phỏng vấn</span>
+</div>
+</div>
+<span class="text-primary font-bold text-label-md">$45.00</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg transition-all group flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A vibrant and modern classroom setting featuring students using interactive digital tablets for learning. The lighting is warm and bright, emphasizing a positive and collaborative educational atmosphere. The background shows a library-like environment with soft bokeh, using a professional palette of blues and bright wood tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaC_tD5LeeqhDYaoiN9gw5g4-bf0B_G2brfe0UJKDoVBDF0cVSSIbYMuxW9geV5XGYjJsDg9-Y02X6ThrXpAmzTIuIkoLKkGu2dStOjCK5vaxGQICSbD591qzGZCx7HOfb6wjf0LxqEi91xxwX_Wl8TskXZJ096FWrpNQF6apJDNPNUr6Hmmpk3FXx5b3pG3D3iiYKST1ZFkLYty12Wt2rKIzq7Au8_d6PxFaR2tFC19xJWuqJY8SjL4TcP0qPFZGx8dz8odqQUsM"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-label-sm font-label-sm flex items-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] mr-1">school</span>Giáo dục
+                        </span>
+</div>
+<button class="absolute top-3 right-3 bg-white/90 p-2 rounded-full shadow-sm hover:bg-white text-on-surface-variant transition-colors active:scale-90">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<div class="flex items-center gap-2 mb-3">
+<img alt="Creator Avatar" class="h-6 w-6 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGy0ptFPh0kv1WtFJ4oX-WHOiV5CwprFfOmY4haBP1nXTeGmu-PcEwBJDTvpV2V-t_vKRYaZhkGw5xqUxAqQbBRL6cC57ZIV9lHVejzCOk4mHDZ7x6m9B5TwHqClXI1bmoQsCGICT16zzfMEljwfgYcdsZbyRN5nWwulLJk2ulotB1ZHhyLFAMg704G0McL1Amv5rnOvayR2jUVB7048CETnYVleuFJcctADsY1LZHmO2Wf7L0GHTJt9lMjj6vgCbWoOL4OsZ49d0"/>
+<span class="text-label-sm font-label-sm text-on-surface-variant">University of EdTech</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2 line-clamp-1">Khảo sát Kiến thức Số K-12</h3>
+<p class="text-on-surface-variant text-body-md line-clamp-2 mb-4">Các công cụ kỹ thuật số đang giúp đỡ hay cản trở việc đọc hiểu? Chúng tôi muốn lắng nghe từ giáo viên và phụ huynh.</p>
+<div class="mt-auto flex items-center justify-between pt-4 border-t border-outline-variant/30">
+<div class="flex gap-4">
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">groups</span>
+<span class="text-label-sm">840</span>
+</div>
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">schedule</span>
+<span class="text-label-sm">Còn 12 ngày</span>
+</div>
+</div>
+<span class="text-primary font-bold text-label-md">$10.00</span>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg transition-all group flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A panoramic view of a diverse group of people sitting together in a public community space, engaged in meaningful conversation. The scene is bathed in the golden hour light of late afternoon, creating a warm and trusting social atmosphere. The visual style is contemporary and candid, focusing on connection and community engagement." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDafJs0Ux8t5-COx0dboPSXAJIQzhXfjatZnmKqv9V6G0Ia8AL21qiZaKPbVUsaG7gwbQ5NzaaW4Qv-_xsbDAfXgts3NvjOFf3rEH8jf5ZA6AO5R1fmzKIr1I9Au98kO7llnPq3xC3EYsDmBzCvEe1VzW_OUYEZ-F2uc-AI-h2Sya5RRJXizlVtGRWl18fHC5r10D-nOlRpJAKw3KzVRhg6_jKEPVRO4NPBfalfjUnLT2ue2mcOe4R62ykOEsGF_EiEwZzYtVi9OMQ"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-label-sm font-label-sm flex items-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] mr-1">public</span>Xã hội
+                        </span>
+</div>
+<button class="absolute top-3 right-3 bg-white/90 p-2 rounded-full shadow-sm hover:bg-white text-on-surface-variant transition-colors active:scale-90">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<div class="flex items-center gap-2 mb-3">
+<img alt="Creator Avatar" class="h-6 w-6 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXCMemUv9vx_Cq7UeE_1-ZgFkkL2M1S0vBA9c-WBvIq4UsLd1iFh_2ZSYkrqLiLqhH9ACUV_K3eaUGxudJu1xNn_iTacXF0GROTR_sbD5WuIlPi_wotrmkvFNPsg3XYKpuOXYF6E_BN0-yxJWpQ_z0yklCZF5KGb6k6O93Rjq4fu6EtgmVqK7ZCF-7Ahnq1TEB1UUhVNJ32LEL8V51YvjB3613nKBgGLbkM3bTnXDiQavmaUdxgSwis_Wi23lasTNv-d-vZCqICAM"/>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Social Dynamics Lab</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2 line-clamp-1">Phản hồi về Kết nối Đô thị</h3>
+<p class="text-on-surface-variant text-body-md line-clamp-2 mb-4">Cơ sở hạ tầng thành phố ảnh hưởng như thế nào đến tương tác xã hội hàng ngày của bạn? Một cuộc thăm dò ngắn dành cho cư dân.</p>
+<div class="mt-auto flex items-center justify-between pt-4 border-t border-outline-variant/30">
+<div class="flex gap-4">
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">groups</span>
+<span class="text-label-sm">2.1k</span>
+</div>
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">poll</span>
+<span class="text-label-sm">Khảo sát</span>
+</div>
+</div>
+<span class="text-primary font-bold text-label-md">$5.00</span>
+</div>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg transition-all group flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A clean, minimalist workspace featuring high-end tech accessories and an ergonomic chair. A sleek laptop displays a complex data visualization dashboard with professional blue and white accents. The lighting is diffused and bright, creating a focused, high-productivity SaaS environment that feels modern and trustworthy." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMyMlIbja76NiCQVfznN6LVCHdwO2APs5pJ6wR1xeZcO36rfyS8jWVN0PzCpH5PEAJq8NQjCjYFlBr1m4DlOhI55FEyK94ZTHeXlultXXHyJReI_m7R88q1fIrrPvd5SI_RvfG8zojmV45P3rHmOVXaLNrx6iA-VyLLzjyQl0bm7xMvfGWwsrhX59KRKvNI5IjjDqlE4u6DsEW1IQT-XdF5KzPrvk2oYR_RH_NOl3M8OsZee6TjiZk5dN9zJrpST3HLwioUYAOAVM"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-label-sm font-label-sm flex items-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] mr-1">devices</span>Công nghệ
+                        </span>
+</div>
+<button class="absolute top-3 right-3 bg-white/90 p-2 rounded-full shadow-sm hover:bg-white text-on-surface-variant transition-colors active:scale-90">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<div class="flex items-center gap-2 mb-3">
+<img alt="Creator Avatar" class="h-6 w-6 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgQiFhDnOmVm1cYmPMmUI41jHLMID4GG_5UjBtE0XN9YnOh8tyEEFJOZjmyvgED_tySq3jyTzMVOPrEbAyta4PGNUFdBKJB8HsBkJxVIaDudmK-PM62_JmBVBNYDyZ6H43bvZRJedHs9VehW9sOwTx2bnYu5gCLx7yNU3zzY9nH7H9Ns-KOfNwlMQPFSsMSyX3HcknNj2_q_fYn_d-843NmrFzc5F3SQJJVJ56cS73UyMM_vqV7LB1vlgGkvKwTDJzOfOBIrgH1PM"/>
+<span class="text-label-sm font-label-sm text-on-surface-variant">DevFlow Systems</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2 line-clamp-1">Điểm chuẩn Công cụ UI/UX</h3>
+<p class="text-on-surface-variant text-body-md line-clamp-2 mb-4">Tham gia thử nghiệm khả năng sử dụng của các tính năng bảng điều khiển dành cho nhà phát triển mới của chúng tôi. Yêu cầu ghi màn hình.</p>
+<div class="mt-auto flex items-center justify-between pt-4 border-t border-outline-variant/30">
+<div class="flex gap-4">
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">groups</span>
+<span class="text-label-sm">34</span>
+</div>
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">video_chat</span>
+<span class="text-label-sm">Thử nghiệm</span>
+</div>
+</div>
+<span class="text-primary font-bold text-label-md">$60.00</span>
+</div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg transition-all group flex flex-col">
+<div class="relative h-48 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A professional networking event in a modern, glass-walled atrium with soft, high-key lighting. People are seen in a blurry background, emphasizing the focus on a digital interface on a mobile device in the foreground showing a community platform. The aesthetic is clean and corporately modern with a professional blue color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVGUaEJduf_qVriZdMC7Ey0EXvM8YgzD4Dcch7tiMktDbanRObh8GhTpIb3lIyfN2Jgq8rAhfBnlvNvTJU6u40bziuXcT_tdZj7oYfX3nDH3dJhLQk33l6jRkGWmWdmEYcJnAMEUjtVB2nF0Bz3EWHUxPYfi_70QIsJRezvIWtraZWKwnTdoSgKQTVPoc2Mdp1WUTqmZbEY5c50cpDlxbh6mJxfuM68WjiZrbXDK37E1iZAJ9f1pP7klbBWb9BydzXnggnpr74dJs"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-label-sm font-label-sm flex items-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] mr-1">public</span>Xã hội
+                        </span>
+<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-label-sm font-label-sm shadow-sm">Giá trị cao</span>
+</div>
+<button class="absolute top-3 right-3 bg-white/90 p-2 rounded-full shadow-sm hover:bg-white text-on-surface-variant transition-colors active:scale-90">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<div class="flex items-center gap-2 mb-3">
+<img alt="Creator Avatar" class="h-6 w-6 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7BxOlaNpnC8hEtmxhZ4Gk1eQwmOPxbQ5lqLvfwq3kpG8rRuUJCPImRwA1ZRhftf8kCWuiN9-qTnHCTOefw12DYtXd_U9tynkx3SQ5fzi0JMWV5VsTQs2ilGj_EBAyJgzXUB0TqFKCOsHw3hGB0ugxhnu5b2dt9Xk2KuHAdOHjLX7Vp7qfj4RnmLcwTRfE6VHCUx21NQ_frU8YFkwck6SzvwjnYKyCjU43ruXCbhomAB4sW-XY7nGFvB3wAKFvFZ0zPUoDPfrnbHg"/>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Consumer Trust Group</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary mb-2 line-clamp-1">Hội đồng Tiếp thị Đạo đức</h3>
+<p class="text-on-surface-variant text-body-md line-clamp-2 mb-4">Tìm kiếm 10 tham luận viên để thảo luận về tính minh bạch trong quảng cáo kỹ thuật số trong phiên họp kéo dài 1 giờ.</p>
+<div class="mt-auto flex items-center justify-between pt-4 border-t border-outline-variant/30">
+<div class="flex gap-4">
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">groups</span>
+<span class="text-label-sm">8</span>
+</div>
+<div class="flex items-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] mr-1">video_chat</span>
+<span class="text-label-sm">Hội thảo</span>
+</div>
+</div>
+<span class="text-primary font-bold text-label-md">$120.00</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pagination -->
+<div class="mt-xl flex justify-center items-center gap-2">
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg bg-primary text-on-primary font-label-md">1</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container transition-colors font-label-md">2</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container transition-colors font-label-md">3</button>
+<span class="mx-1 text-on-surface-variant">...</span>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container transition-colors font-label-md">12</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</main>
+<!-- Footer -->
+<footer class="mt-xl bg-primary text-on-primary py-xl px-lg">
+<div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-xl">
+<div class="col-span-1 md:col-span-1">
+<span class="font-headline-md text-headline-md text-white font-bold mb-md block">CommUnity</span>
+<p class="text-white/60 text-body-md mb-md">Trao quyền cho mọi người để tạo ảnh hưởng đến thế giới thông qua nghiên cứu và phản hồi.</p>
+<div class="flex gap-sm">
+<button class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"><span class="material-symbols-outlined text-[20px]">public</span></button>
+<button class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"><span class="material-symbols-outlined text-[20px]">mail</span></button>
+<button class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"><span class="material-symbols-outlined text-[20px]">thumb_up</span></button>
+</div>
+</div>
+<div>
+<h4 class="font-label-md text-label-md mb-md text-white/90">Nền tảng</h4>
+<ul class="space-y-2 text-white/60">
+<li><a class="hover:text-white transition-colors" href="#">Duyệt khảo sát</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Phỏng vấn</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Bảng giá</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-md text-label-md mb-md text-white/90">Tài nguyên</h4>
+<ul class="space-y-2 text-white/60">
+<li><a class="hover:text-white transition-colors" href="#">Trung tâm trợ giúp</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Tài liệu</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Bảo mật</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-md text-label-md mb-md text-white/90">Pháp lý</h4>
+<ul class="space-y-2 text-white/60">
+<li><a class="hover:text-white transition-colors" href="#">Chính sách bảo mật</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Điều khoản dịch vụ</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Cookies</a></li>
+</ul>
+</div>
+</div>
+<div class="max-w-[1440px] mx-auto mt-xl pt-lg border-t border-white/10 text-center text-white/40 text-label-sm">
+            © 2024 CommUnity Recruitment Management. Bảo lưu mọi quyền.
+        </div>
+</footer>
+<script>
+        // Micro-interactions
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mousedown', function() {
+                this.classList.add('scale-95');
+            });
+            button.addEventListener('mouseup', function() {
+                this.classList.remove('scale-95');
+            });
+            button.addEventListener('mouseleave', function() {
+                this.classList.remove('scale-95');
+            });
+        });
+
+        // Filter button behavior
+        const filterButtons = document.querySelectorAll('.bg-surface-container');
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const activeBtn = document.querySelector('.active-filter');
+                if (activeBtn) {
+                    activeBtn.classList.remove('active-filter', 'bg-primary', 'text-on-primary');
+                    activeBtn.classList.add('bg-surface-container', 'text-on-surface-variant');
+                }
+                this.classList.add('active-filter');
+                this.classList.remove('bg-surface-container', 'text-on-surface-variant');
+            });
+        });
+
+        // Bookmark toggle
+        document.querySelectorAll('.absolute.right-3 span').forEach(bookmark => {
+            bookmark.addEventListener('click', function(e) {
+                e.preventDefault();
+                const isFilled = this.style.fontVariationSettings.includes("'FILL' 1");
+                this.style.fontVariationSettings = isFilled ? "'FILL' 0" : "'FILL' 1";
+                if (!isFilled) {
+                    this.parentElement.classList.add('text-primary');
+                } else {
+                    this.parentElement.classList.remove('text-primary');
+                }
+            });
+        });
+    </script>
+</body></html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ứng tuyển vào CommUnity | Đơn ứng tuyển phỏng vấn</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#adc6ff",
+                    "tertiary-container": "#003d88",
+                    "on-tertiary": "#ffffff",
+                    "primary": "#00236f",
+                    "surface-variant": "#dce2f3",
+                    "surface-bright": "#f9f9ff",
+                    "inverse-surface": "#2a313d",
+                    "outline": "#757682",
+                    "outline-variant": "#c5c5d3",
+                    "surface-container-highest": "#dce2f3",
+                    "inverse-on-surface": "#ebf1ff",
+                    "on-error": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed-variant": "#264191",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#444651",
+                    "primary-fixed": "#dce1ff",
+                    "secondary-container": "#dee0e2",
+                    "surface-container-high": "#e2e8f8",
+                    "on-secondary-fixed-variant": "#444749",
+                    "secondary-fixed": "#e1e2e4",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-fixed": "#00164e",
+                    "primary-container": "#1e3a8a",
+                    "on-tertiary-fixed": "#001a42",
+                    "on-tertiary-container": "#82abff",
+                    "on-surface": "#151c27",
+                    "surface-dim": "#d3daea",
+                    "surface-tint": "#4059aa",
+                    "tertiary-fixed": "#d8e2ff",
+                    "on-background": "#151c27",
+                    "secondary-fixed-dim": "#c5c6c8",
+                    "primary-fixed-dim": "#b6c4ff",
+                    "on-primary-container": "#90a8ff",
+                    "on-secondary-fixed": "#191c1e",
+                    "surface-container": "#e7eefe",
+                    "on-error-container": "#93000a",
+                    "background": "#f9f9ff",
+                    "tertiary": "#00285e",
+                    "error-container": "#ffdad6",
+                    "on-secondary-container": "#606365",
+                    "surface": "#f9f9ff",
+                    "on-primary": "#ffffff",
+                    "surface-container-low": "#f0f3ff",
+                    "secondary": "#5c5f60",
+                    "on-tertiary-fixed-variant": "#004395",
+                    "inverse-primary": "#b6c4ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "xs": "4px",
+                    "xl": "32px",
+                    "base": "4px",
+                    "sidebar-width": "260px",
+                    "sm": "8px",
+                    "container-max": "1440px",
+                    "lg": "24px",
+                    "md": "16px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "30px", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                    "headline-lg": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #f9f9ff;
+            color: #151c27;
+        }
+        .form-input-focus:focus {
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            outline: none;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 h-16 flex justify-between items-center px-lg w-full bg-surface dark:bg-surface-dim shadow-sm">
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors active:scale-95" onclick="window.history.back()">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-primary font-bold">CommUnity</h1>
+</div>
+<div class="flex items-center gap-md">
+<span class="text-on-surface-variant font-label-md">Cổng Thông tin Ứng tuyển</span>
+</div>
+</header>
+<main class="max-w-container-max mx-auto px-md md:px-lg py-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+<!-- Left Area: Main Content -->
+<div class="lg:col-span-8 space-y-lg">
+<!-- Job Description Header -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg overflow-hidden relative">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16"></div>
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md mb-md">
+<div>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-sm py-xs rounded-full font-label-sm uppercase tracking-wider mb-sm inline-block">Toàn thời gian</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Chuyên viên Nghiên cứu Cộng đồng Cao cấp</h2>
+<p class="text-on-surface-variant font-body-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-base">location_on</span> Làm việc từ xa / New York, NY
+                        </p>
+</div>
+<div class="text-right hidden md:block">
+<p class="font-label-md text-primary">$120k – $160k</p>
+<p class="text-on-surface-variant text-label-sm">Đã đăng 2 ngày trước</p>
+</div>
+</div>
+<hr class="border-outline-variant my-md"/>
+<div class="prose prose-sm max-w-none text-on-surface-variant">
+<p class="font-body-md leading-relaxed">
+                        Hãy gia nhập đội ngũ tuyển dụng cốt lõi của chúng tôi để quản lý và mở rộng các chương trình tiếp cận cộng đồng. Bạn sẽ chịu trách nhiệm xác định những người tham gia tiềm năng, quản lý các cuộc phỏng vấn kỹ thuật và tổng hợp dữ liệu tuyển dụng thành những hiểu biết có thể thực hiện được cho Cổng quản trị của chúng tôi.
+                    </p>
+</div>
+</section>
+<!-- Main Application Form -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+<div class="p-lg border-b border-outline-variant bg-surface-container-low">
+<h3 class="font-headline-md text-headline-md text-on-surface">Ứng tuyển vị trí này</h3>
+<p class="text-on-surface-variant text-label-md">Vui lòng điền đầy đủ các thông tin bên dưới.</p>
+</div>
+<form class="p-lg space-y-xl" onsubmit="event.preventDefault(); alert('Ứng tuyển thành công!');">
+<!-- CV Upload -->
+<div class="space-y-sm">
+<label class="font-label-md text-on-surface block">Hồ sơ / CV *</label>
+<div class="border-2 border-dashed border-outline-variant rounded-lg p-lg flex flex-col items-center justify-center bg-surface-container-low hover:bg-surface-container-high transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-4xl text-primary mb-sm group-hover:scale-110 transition-transform">cloud_upload</span>
+<p class="text-label-md text-on-surface font-medium">Nhấp để tải lên hoặc kéo và thả</p>
+<p class="text-label-sm text-on-surface-variant">PDF, DOCX (Tối đa 5MB)</p>
+<input class="hidden" type="file"/>
+</div>
+</div>
+<!-- Candidate Details -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="space-y-xs">
+<label class="font-label-sm text-on-surface-variant uppercase" for="last_name">Họ</label>
+<input class="w-full px-md py-sm border border-outline-variant rounded-lg form-input-focus font-body-md" id="last_name" placeholder="Nguyễn" type="text"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-sm text-on-surface-variant uppercase" for="first_name">Tên</label>
+<input class="w-full px-md py-sm border border-outline-variant rounded-lg form-input-focus font-body-md" id="first_name" placeholder="An" type="text"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-sm text-on-surface-variant uppercase" for="email">Địa chỉ Email</label>
+<input class="w-full px-md py-sm border border-outline-variant rounded-lg form-input-focus font-body-md" id="email" placeholder="an.nguyen@example.com" type="email"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-sm text-on-surface-variant uppercase" for="phone">Số điện thoại</label>
+<input class="w-full px-md py-sm border border-outline-variant rounded-lg form-input-focus font-body-md" id="phone" placeholder="+84 000 000 000" type="tel"/>
+</div>
+</div>
+<!-- Technical / Screen Questions -->
+<div class="space-y-lg pt-md">
+<h4 class="font-label-md text-primary border-b border-primary/10 pb-xs">Đánh giá kỹ năng chuyên môn</h4>
+<div class="space-y-sm">
+<label class="font-label-md text-on-surface block">Mô tả ngắn gọn kinh nghiệm của bạn trong việc quản lý tuyển dụng cộng đồng quy mô lớn (Tối đa 500 từ).</label>
+<textarea class="w-full px-md py-sm border border-outline-variant rounded-lg form-input-focus font-body-md" placeholder="Chia sẻ kinh nghiệm của bạn..." rows="4"></textarea>
+</div>
+<div class="space-y-sm">
+<label class="font-label-md text-on-surface block">Bạn xử lý như thế nào khi người tham gia bỏ cuộc trong các nghiên cứu dọc dài hạn?</label>
+<textarea class="w-full px-md py-sm border border-outline-variant rounded-lg form-input-focus font-body-md" placeholder="Mô tả phương pháp của bạn..." rows="3"></textarea>
+</div>
+<div class="space-y-sm">
+<label class="font-label-md text-on-surface block">Mức độ thành thạo của bạn với các phần mềm quản lý tuyển dụng (ví dụ: CommUnity Admin, Salesforce)?</label>
+<div class="flex flex-wrap gap-sm">
+<button class="px-md py-sm border border-outline-variant rounded-full text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors" type="button">Cơ bản</button>
+<button class="px-md py-sm border border-outline-variant rounded-full text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors" type="button">Trung cấp</button>
+<button class="px-md py-sm bg-primary text-on-primary rounded-full text-label-md shadow-sm" type="button">Chuyên gia</button>
+</div>
+</div>
+</div>
+<!-- Action Bar -->
+<div class="pt-lg flex items-center justify-between border-t border-outline-variant">
+<p class="text-label-sm text-on-surface-variant max-w-[60%]">Bằng cách gửi hồ sơ, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của CommUnity.</p>
+<button class="bg-primary text-on-primary font-label-md px-xl py-md rounded-lg hover:bg-primary-container transition-all active:scale-95 shadow-md flex items-center gap-sm" type="submit">
+                            Gửi hồ sơ ứng tuyển
+                            <span class="material-symbols-outlined text-base">send</span>
+</button>
+</div>
+</form>
+</section>
+</div>
+<!-- Right Area: Sidebar -->
+<aside class="lg:col-span-4 space-y-lg">
+<!-- Company Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+<div class="h-24 bg-primary relative">
+<img class="w-full h-full object-cover opacity-40" data-alt="A sophisticated modern corporate office lounge" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmMgUn6wAZzHQbBcMvCpSU_zanbKlKjlbyodNI_L85eywFIC0O2aGmNqgTR4yuLzrXxa9WHvZREz-BRmuVqvqbY1QUOEcvIJIXfiXfO4ea9NRY_9tbDIzlGiEENjvzY0cLpVQPte06g4LkqumwQWiYMNbfbnBGSoduhPntFKQRUDcZvAhWdxE_bb1ozJlM6aT2G7BQ2wtVk40mK_SwtF8KPnJNUws7gupo6FldKOPx1jMwQoTwOiJEmSw4goHtWhUWOJgbQPGmY54"/>
+<div class="absolute -bottom-8 left-lg">
+<div class="w-16 h-16 bg-white rounded-xl shadow-lg flex items-center justify-center p-2 border border-outline-variant">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">hub</span>
+</div>
+</div>
+</div>
+<div class="p-lg pt-12">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-xs">CommUnity</h3>
+<p class="text-label-md text-on-surface-variant mb-md">Nâng tầm trí tuệ tuyển dụng</p>
+<div class="space-y-md">
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary mt-0.5">groups</span>
+<div>
+<p class="font-label-md text-on-surface">Quy mô công ty</p>
+<p class="text-label-sm text-on-surface-variant">50-200 Nhân viên</p>
+</div>
+</div>
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary mt-0.5">public</span>
+<div>
+<p class="font-label-md text-on-surface">Trang web</p>
+<a class="text-label-sm text-primary underline" href="#">community-hq.com</a>
+</div>
+</div>
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary mt-0.5">verified</span>
+<div>
+<p class="font-label-md text-on-surface">Ngành nghề</p>
+<p class="text-label-sm text-on-surface-variant">HR Tech / Nghiên cứu</p>
+</div>
+</div>
+</div>
+<div class="mt-lg pt-md border-t border-outline-variant">
+<p class="font-body-md text-on-surface-variant leading-relaxed italic">
+                            "Sứ mệnh của chúng tôi là thu hẹp khoảng cách giữa các nhà nghiên cứu toàn cầu và các cộng đồng đa dạng thông qua công nghệ liền mạch."
+                        </p>
+</div>
+</div>
+</div>
+<!-- Interview Process Card -->
+<div class="bg-surface-container-high/30 border border-outline-variant rounded-xl p-lg">
+<h3 class="font-label-md text-on-surface uppercase tracking-wide mb-md">Quy trình của chúng tôi</h3>
+<ul class="space-y-lg relative">
+<!-- Line -->
+<div class="absolute left-[11px] top-2 bottom-2 w-0.5 bg-outline-variant/50"></div>
+<li class="flex items-start gap-md relative">
+<div class="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-[10px] z-10">1</div>
+<div>
+<p class="font-label-md text-on-surface">Xem xét hồ sơ</p>
+<p class="text-label-sm text-on-surface-variant">Sàng lọc sơ bộ CV và các câu trả lời của bạn.</p>
+</div>
+</li>
+<li class="flex items-start gap-md relative">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-[10px] z-10">2</div>
+<div>
+<p class="font-label-md text-on-surface">Cuộc gọi làm quen</p>
+<p class="text-label-sm text-on-surface-variant">Trò chuyện 30 phút về văn hóa và sự phù hợp.</p>
+</div>
+</li>
+<li class="flex items-start gap-md relative">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-[10px] z-10">3</div>
+<div>
+<p class="font-label-md text-on-surface">Phỏng vấn chuyên môn</p>
+<p class="text-label-sm text-on-surface-variant">Tìm hiểu sâu về các chiến lược tuyển dụng.</p>
+</div>
+</li>
+<li class="flex items-start gap-md relative">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-[10px] z-10">4</div>
+<div>
+<p class="font-label-md text-on-surface">Vòng hội đồng cuối cùng</p>
+<p class="text-label-sm text-on-surface-variant">Gặp gỡ đội ngũ lãnh đạo điều hành.</p>
+</div>
+</li>
+</ul>
+</div>
+<!-- Help/Support Anchor -->
+<div class="p-lg rounded-xl bg-primary-container text-on-primary-container">
+<div class="flex items-center gap-sm mb-sm">
+<span class="material-symbols-outlined">help</span>
+<h4 class="font-label-md">Cần hỗ trợ?</h4>
+</div>
+<p class="text-label-sm mb-md opacity-90">Bạn gặp khó khăn với đơn ứng tuyển? Hãy liên hệ trực tiếp với đội ngũ nhân sự của chúng tôi.</p>
+<a class="inline-flex items-center gap-xs font-label-md hover:underline" href="mailto:careers@community.com">
+                    careers@community.com
+                    <span class="material-symbols-outlined text-base">open_in_new</span>
+</a>
+</div>
+</aside>
+</div>
+</main>
+<footer class="bg-surface-variant/20 border-t border-outline-variant py-lg mt-xl">
+<div class="max-w-container-max mx-auto px-lg flex flex-col md:flex-row justify-between items-center gap-md">
+<p class="text-label-sm text-on-surface-variant">© 2024 CommUnity Recruitment. Bảo lưu mọi quyền.</p>
+<div class="flex gap-lg">
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Quyền riêng tư</a>
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Điều khoản</a>
+<a class="text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Liên hệ</a>
+</div>
+</div>
+</footer>
+<script>
+    // Micro-interactions for form buttons
+    document.querySelectorAll('button[type="button"]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const parent = this.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+                b.classList.add('border', 'border-outline-variant', 'text-label-md');
+            });
+            this.classList.remove('border', 'border-outline-variant');
+            this.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+        });
+    });
+</script>
+</body></html>
